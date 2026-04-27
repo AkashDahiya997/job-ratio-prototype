@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1400">
+<title>Job Ratio – UKG Pro Interactive Prototype</title>
+<style>
+/* ── Reset ──────────────────────────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; min-height: 100vh; }
+
+/* ── Screen management ──────────────────────────────── */
+.screen { display: none; min-height: 100vh; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* ── UKG Header ─────────────────────────────────────── */
+.ukg-header {
+  background: #0c4a3e; height: 52px;
+  display: flex; align-items: center; padding: 0 16px;
+  flex-shrink: 0; position: sticky; top: 0; z-index: 100;
+}
+.hamburger { color: #fff; font-size: 20px; margin-right: 14px; cursor: pointer; opacity: 0.9; }
+.ukg-badge { background: #fff; color: #0c4a3e; font-weight: 900; font-size: 13px; padding: 4px 9px; border-radius: 5px; letter-spacing: 0.5px; margin-right: 14px; }
+.ukg-title { color: #fff; font-size: 15px; font-weight: 400; }
+.ukg-help { margin-left: auto; width: 26px; height: 26px; border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; color: rgba(255,255,255,0.85); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+
+/* ── Breadcrumb ─────────────────────────────────────── */
+.breadcrumb { background: #f7f7f7; border-bottom: 1px solid #e0e0e0; padding: 7px 24px; font-size: 12px; color: #999; display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.breadcrumb a { color: #00796b; text-decoration: none; cursor: pointer; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+/* ── Page body ──────────────────────────────────────── */
+.page-body { flex: 1; padding: 20px 28px; overflow: auto; }
+
+/* ── FABs ───────────────────────────────────────────── */
+.fab-group { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 6px; z-index: 50; }
+.fab { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+.fab-gear { background: #546e7a; color: #fff; }
+.fab-minus { background: #1b5e20; color: #fff; font-weight: 900; font-size: 20px; }
+
+/* ══════════════════════════════════════════════════════
+   SCREEN 1 – TIME APPLICATION SETUP
+   ══════════════════════════════════════════════════════ */
+.setup-h1 { font-size: 22px; color: #222; font-weight: 400; margin-bottom: 4px; }
+.expand-all { color: #00796b; font-size: 12px; cursor: pointer; margin-bottom: 16px; display: inline-block; }
+.setup-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.setup-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 24px 11px 0; border-bottom: 1px solid #e8e8e8; font-size: 13.5px; color: #333; }
+.setup-row .arrow { color: #999; font-size: 11px; }
+.setup-section-link { color: #00796b; }
+.sch-header { display: flex; align-items: center; justify-content: space-between; padding: 11px 24px 11px 0; border-bottom: 1px solid #e8e8e8; font-size: 13.5px; color: #333; }
+.sch-sub-header { font-size: 12.5px; font-weight: 600; color: #444; padding: 6px 0 4px 10px; }
+.sch-sub-link { display: flex; align-items: center; padding: 5px 0 5px 14px; font-size: 12.5px; color: #00796b; cursor: default; }
+.sch-sub-link::before { content: '▸'; margin-right: 5px; font-size: 9px; }
+.sch-sub-link.nav { cursor: pointer; }
+.sch-sub-link.nav:hover { background: #f0faf0; }
+.sch-new-item { display: flex; align-items: center; padding: 6px 0 6px 11px; font-size: 12.5px; color: #00796b; background: #e8f5e9; border-left: 3px solid #2e7d32; cursor: pointer; transition: background 0.15s; }
+.sch-new-item::before { content: '▸'; margin-right: 5px; font-size: 9px; color: #2e7d32; }
+.sch-new-item:hover { background: #c8e6c9; }
+.new-badge { margin-left: 8px; background: #2e7d32; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
+
+/* ══════════════════════════════════════════════════════
+   SCREEN 2 – JOB RATIO LIST
+   ══════════════════════════════════════════════════════ */
+.page-title { font-size: 16px; color: #333; font-weight: 400; margin-bottom: 12px; }
+.toolbar { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 0; }
+.toolbar-left { display: flex; align-items: center; gap: 18px; }
+.tb-btn { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #555; cursor: pointer; gap: 3px; }
+.tb-btn .icon { font-size: 18px; color: #444; }
+.tb-btn.active .icon { color: #00796b; }
+.tb-btn.active { color: #00796b; }
+.toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+.tb-action { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #bbb; cursor: default; gap: 3px; }
+.tb-action .icon { font-size: 18px; color: #ccc; }
+.tb-action.create { color: #1565c0; cursor: pointer; }
+.tb-action.create .icon { color: #1565c0; font-size: 22px; }
+.tb-action.enabled { color: #555; cursor: pointer; }
+.tb-action.enabled .icon { color: #555; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { text-align: left; padding: 10px 12px; font-weight: 600; font-size: 12.5px; color: #222; border-bottom: 2px solid #ddd; }
+.data-table th .sort-arrow { color: #888; font-size: 10px; margin-left: 4px; }
+.data-table td { padding: 9px 12px; border-bottom: 1px solid #eee; color: #444; font-size: 12.5px; }
+.data-table tr:hover td { background: #f9f9f9; }
+.data-table tr.selected td { background: #e8f5e9; }
+.data-table td.link { color: #00796b; cursor: pointer; }
+.data-table td.link:hover { text-decoration: underline; }
+.toggle-wrap { display: flex; align-items: center; gap: 7px; }
+.toggle { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: #ccc; border-radius: 20px; transition: background 0.2s; cursor: pointer; }
+.toggle-slider::before { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff; left: 3px; top: 3px; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+.toggle input:checked + .toggle-slider { background: #2e7d32; }
+.toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
+.toggle-label { font-size: 12px; font-weight: 600; }
+.toggle-label.on { color: #2e7d32; }
+.toggle-label.off { color: #999; }
+
+/* ══════════════════════════════════════════════════════
+   SCREEN 3 – JOB RATIO FORM
+   ══════════════════════════════════════════════════════ */
+.form-title { font-size: 18px; color: #222; font-weight: 400; margin-bottom: 4px; }
+.required-note { font-size: 11.5px; color: #d32f2f; margin-bottom: 16px; }
+.form-action-bar { display: flex; gap: 10px; margin-bottom: 18px; justify-content: flex-end; }
+.config-fields { display: grid; grid-template-columns: 145px 1fr; gap: 12px 16px; align-items: start; max-width: 680px; }
+.field-label { font-size: 13px; color: #555; padding-top: 6px; text-align: right; }
+.field-label.req::after { content: '*'; color: #d32f2f; margin-left: 2px; }
+.field-input { border: 1px solid #bbb; border-radius: 3px; padding: 5px 10px; font-size: 13px; color: #333; width: 260px; }
+.field-input.wide { width: 380px; }
+.field-input.desc { height: 54px; resize: none; font-family: inherit; }
+.field-select { border: 1px solid #bbb; border-radius: 3px; padding: 5px 8px; font-size: 13px; color: #333; width: 220px; background: #fff; }
+.field-num { border: 1px solid #bbb; border-radius: 3px; padding: 5px 10px; font-size: 13px; color: #333; width: 70px; }
+.info-box { background: #e8f4fd; border-left: 4px solid #1565c0; border-radius: 4px; padding: 10px 14px; font-size: 12px; color: #1a3a5c; line-height: 1.55; max-width: 420px; }
+.config-divider { border: none; border-top: 1px solid #e0e0e0; margin: 4px 0 14px; }
+.btn-cancel { border: 1.5px solid #aaa; background: #fff; color: #444; padding: 6px 22px; border-radius: 20px; font-size: 13px; cursor: pointer; }
+.btn-save { background: #0c4a3e; border: 1.5px solid #0c4a3e; color: #fff; padding: 6px 22px; border-radius: 20px; font-size: 13px; cursor: pointer; }
+.btn-save:disabled { background: #e0e0e0; border-color: #ccc; color: #999; cursor: not-allowed; }
+.field-error-msg { color: #d32f2f; font-size: 11.5px; margin-top: 3px; display: none; }
+.field-error { border-color: #d32f2f !important; }
+
+/* ══════════════════════════════════════════════════════
+   SCREEN 5a – SCHEDULE RULE SETS
+   ══════════════════════════════════════════════════════ */
+.srs-title { font-size: 14px; font-weight: 700; color: #222; margin-bottom: 2px; }
+.srs-refreshed { font-size: 11px; color: #888; margin-bottom: 8px; }
+.srs-tabs { display: flex; margin-bottom: 8px; border-bottom: 1px solid #ddd; }
+.srs-tab { padding: 6px 16px; font-size: 13px; cursor: pointer; color: #00796b; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.srs-tab.active { border-bottom: 2px solid #00796b; font-weight: 600; color: #00796b; }
+.srs-tab:not(.active) { color: #555; }
+.srs-btnbar { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+.srs-btn { background: #1565c0; color: #fff; border: none; padding: 5px 12px; font-size: 12px; border-radius: 2px; cursor: pointer; transition: background 0.15s; }
+.srs-btn:hover:not(:disabled) { background: #0d47a1; }
+.srs-btn:disabled { background: #b0bec5; cursor: default; }
+.srs-search { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.srs-search input { border: 1px solid #bbb; padding: 4px 8px; font-size: 13px; width: 160px; }
+.srs-search button { background: #1565c0; color: #fff; border: none; padding: 4px 14px; font-size: 12px; border-radius: 2px; cursor: pointer; }
+.org-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.org-table thead tr { background: #1565c0; color: #fff; }
+.org-table thead th { padding: 8px 12px; text-align: left; font-weight: 600; font-size: 12.5px; }
+.org-table tbody tr:nth-child(even) { background: #eaf0fb; }
+.org-table tbody tr:nth-child(odd) { background: #fff; }
+.org-table tbody tr.selected td { background: #b3c8f0 !important; }
+.org-table tbody td { padding: 7px 12px; color: #333; border-bottom: 1px solid #dde; font-size: 12.5px; cursor: pointer; }
+.org-table tbody tr:hover td { background: #dce8fb; }
+.org-table td.link { color: #1a237e; font-weight: 500; }
+
+/* ══════════════════════════════════════════════════════
+   SCREEN 5b – ORG RULE EDIT DIALOG
+   ══════════════════════════════════════════════════════ */
+.dialog-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.40); display: none; align-items: center; justify-content: center; z-index: 300; }
+.dialog-overlay.open { display: flex; }
+.dialog-box { background: #fff; border: 1px solid #aaa; border-radius: 3px; box-shadow: 0 8px 32px rgba(0,0,0,0.35); width: 900px; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
+.dialog-titlebar { background: #e8e8e8; border-bottom: 1px solid #ccc; padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #333; flex-shrink: 0; user-select: none; }
+.dialog-titlebar .win-btns { display: flex; gap: 10px; font-size: 14px; color: #555; }
+.dialog-titlebar .win-btns span { cursor: pointer; }
+.dialog-titlebar .win-btns span:last-child:hover { color: #c62828; }
+.dialog-body { padding: 14px 20px 10px; flex: 1; overflow-y: auto; }
+.dlg-grid { display: grid; grid-template-columns: 178px 1fr; gap: 6px 8px; align-items: center; margin-bottom: 12px; font-size: 12.5px; color: #333; }
+.dlg-grid label { color: #333; font-size: 12.5px; }
+.dlg-grid label.top { align-self: start; padding-top: 4px; }
+.dlg-input { border: 1px solid #bbb; padding: 3px 7px; font-size: 12.5px; width: 280px; }
+.dlg-textarea { border: 1px solid #bbb; padding: 3px 7px; font-size: 12.5px; width: 280px; height: 38px; resize: none; font-family: inherit; }
+.dlg-select-sm { border: 1px solid #bbb; padding: 3px 6px; font-size: 12.5px; background: #fff; }
+.dlg-tabs { display: flex; gap: 2px; border-bottom: 2px solid #1565c0; margin-bottom: 10px; flex-wrap: wrap; }
+.dlg-tab { padding: 5px 10px; font-size: 11.5px; color: #00796b; cursor: default; border: 1px solid #ccc; border-bottom: none; background: #f4f4f4; border-radius: 3px 3px 0 0; }
+.dlg-tab.active { background: #1565c0; color: #fff; font-weight: 700; border-color: #1565c0; }
+.jr-toolbar { display: flex; gap: 4px; margin-bottom: 6px; align-items: center; }
+.jr-icon-btn { background: none; border: none; font-size: 17px; cursor: pointer; padding: 2px 5px; line-height: 1; }
+.jr-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.jr-table thead tr { background: #1565c0; color: #fff; }
+.jr-table thead th { padding: 7px 10px; text-align: left; font-weight: 600; font-size: 12px; }
+.jr-table tbody td { padding: 6px 10px; border-bottom: 1px solid #eee; vertical-align: middle; }
+.jr-table tbody tr:nth-child(even) { background: #f7f7f7; }
+.jr-select { border: 1px solid #bbb; padding: 4px 6px; font-size: 12px; color: #333; background: #fff; }
+.jr-readonly { background: #eee; color: #777; border: 1px solid #e0e0e0; border-radius: 2px; padding: 4px 10px; font-size: 12px; display: inline-block; min-width: 90px; font-style: italic; }
+.dialog-footer { padding: 9px 18px; border-top: 1px solid #ddd; display: flex; gap: 8px; flex-shrink: 0; background: #fafafa; }
+.dlg-btn-save { background: #1565c0; color: #fff; border: none; padding: 5px 18px; font-size: 12.5px; border-radius: 2px; cursor: pointer; }
+.dlg-btn-save:hover { background: #0d47a1; }
+.dlg-btn-cancel { background: #fff; color: #333; border: 1px solid #bbb; padding: 5px 18px; font-size: 12.5px; border-radius: 2px; cursor: pointer; }
+.info-note { background: #e8f4fd; border-left: 4px solid #1565c0; border-radius: 3px; padding: 8px 12px; font-size: 11.5px; color: #1a3a5c; line-height: 1.55; margin-top: 10px; }
+
+/* ── Assign to Location dialog ──────────────────────── */
+.assign-sel-bar { display:flex; align-items:center; padding:6px 16px; background:#f9f9f9; border-bottom:1px solid #e8e8e8; font-size:12.5px; }
+.assign-sel-toggle { color:#00796b; cursor:pointer; display:flex; align-items:center; gap:4px; }
+.assign-crumb-bar { display:flex; align-items:center; padding:5px 16px; background:#f0f0f0; border-bottom:1px solid #ddd; font-size:11.5px; color:#555; }
+.assign-toolbar { display:flex; align-items:center; padding:6px 16px; border-bottom:1px solid #ebebeb; }
+.assign-select-all { color:#1565c0; font-size:12.5px; cursor:pointer; }
+.assign-select-all:hover { text-decoration:underline; }
+.assign-nav { display:flex; align-items:center; padding:5px 16px; font-size:12.5px; gap:8px; border-bottom:1px solid #f0f0f0; }
+.assign-back { font-size:17px; cursor:pointer; color:#1565c0; line-height:1; }
+.assign-back.disabled { color:#ccc; cursor:default; pointer-events:none; }
+.assign-columns { display:flex; flex:1; overflow:hidden; min-height:220px; }
+.assign-col { flex:1; overflow-y:auto; border-right:1px solid #ddd; }
+.assign-col:last-child { border-right:none; }
+.assign-col-header { padding:5px 12px; font-size:11.5px; color:#666; font-weight:600; border-bottom:1px solid #ebebeb; background:#fafafa; }
+.assign-row { display:flex; align-items:flex-start; padding:8px 10px 8px 12px; cursor:pointer; gap:8px; border-left:3px solid transparent; }
+.assign-row:hover { background:#f5f5f5; }
+.assign-row.hi { background:#e3f2fd; border-left-color:#1565c0; }
+.assign-cb { font-size:15px; color:#555; margin-top:1px; flex-shrink:0; user-select:none; line-height:1; }
+.assign-cb.on { color:#1a237e; }
+.assign-node-info { flex:1; min-width:0; }
+.assign-node-name { font-weight:700; font-size:13px; color:#222; }
+.assign-node-path { font-size:10.5px; color:#1565c0; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.assign-row-acts { display:flex; align-items:center; gap:5px; flex-shrink:0; }
+.assign-drill { color:#777; font-size:11px; cursor:pointer; padding:2px 5px; }
+.assign-drill:hover { color:#1565c0; }
+.assign-footer { padding:10px 18px; border-top:1px solid #ddd; display:flex; justify-content:flex-end; background:#fafafa; flex-shrink:0; }
+
+/* ── Toast ──────────────────────────────────────────── */
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: #2e7d32; color: #fff; padding: 10px 26px; border-radius: 4px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,0.22); opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 999; white-space: nowrap; }
+.toast.show { opacity: 1; }
+.toast.info { background: #1565c0; }
+
+/* ── Empty state ────────────────────────────────────── */
+.empty-row td { text-align: center; color: #aaa; padding: 24px !important; font-style: italic; }
+
+/* ══════════════════════════════════════════════════════
+   NAV DRAWER
+   ══════════════════════════════════════════════════════ */
+.nav-drawer-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.40); z-index:200; display:none; }
+.nav-drawer-overlay.open { display:block; }
+.nav-drawer { position:fixed; left:0; top:0; bottom:0; width:260px; background:#fff; z-index:201; transform:translateX(-100%); transition:transform 0.25s ease; box-shadow:4px 0 20px rgba(0,0,0,0.25); display:flex; flex-direction:column; }
+.nav-drawer.open { transform:translateX(0); }
+.nd-header { background:#0c4a3e; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.nd-close { color:#fff; font-size:18px; cursor:pointer; opacity:0.8; line-height:1; }
+.nd-close:hover { opacity:1; }
+.nd-section { padding:14px 16px 4px; font-size:10px; font-weight:700; color:#aaa; text-transform:uppercase; letter-spacing:0.7px; }
+.nd-item { padding:10px 20px; font-size:13px; color:#333; cursor:pointer; border-left:3px solid transparent; transition:background 0.12s; }
+.nd-item:hover { background:#f0faf0; border-left-color:#0c4a3e; color:#0c4a3e; }
+.nd-item.nd-active { background:#e8f5e9; border-left-color:#0c4a3e; color:#0c4a3e; font-weight:600; }
+
+/* ══════════════════════════════════════════════════════
+   SCREEN — CURRENT SCHEDULE
+   ══════════════════════════════════════════════════════ */
+.cs-view-bar { background:#f5f5f5; border-bottom:1px solid #ddd; padding:6px 14px; display:flex; align-items:center; gap:10px; flex-shrink:0; flex-wrap:wrap; }
+.cs-view-label { font-size:12px; color:#555; white-space:nowrap; }
+.cs-view-sel { border:1px solid #bbb; padding:3px 8px; font-size:12px; border-radius:2px; background:#fff; color:#333; cursor:pointer; }
+.cs-refresh-note { margin-left:auto; font-size:11px; color:#888; white-space:nowrap; }
+.cs-toolbar { background:#fff; border-bottom:1px solid #ddd; padding:4px 10px; display:flex; align-items:center; gap:1px; flex-shrink:0; flex-wrap:wrap; }
+.cs-tb-btn { display:flex; flex-direction:column; align-items:center; font-size:10px; color:#555; cursor:pointer; padding:3px 8px; gap:1px; border-radius:2px; white-space:nowrap; }
+.cs-tb-btn:hover { background:#f0f0f0; }
+.cs-tb-btn .ic { font-size:14px; color:#444; }
+.cs-tb-sep { width:1px; height:32px; background:#e0e0e0; margin:0 3px; align-self:center; }
+.cs-tb-right { margin-left:auto; display:flex; align-items:center; gap:4px; }
+.cs-tb-share { border:1px solid #bbb; background:#fff; color:#333; padding:5px 14px; font-size:12px; border-radius:2px; cursor:pointer; }
+.cs-tb-save { background:#1565c0; color:#fff; border:none; padding:5px 18px; font-size:12px; border-radius:2px; cursor:pointer; font-weight:600; }
+.cs-banner { background:#2e7d32; color:#fff; padding:7px 18px; font-size:13px; display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.cs-body { flex:1; overflow:auto; display:flex; flex-direction:column; }
+
+/* Calendar layout */
+.cs-cal-wrap { display:flex; min-width:1080px; flex:1; }
+.cs-sidebar { width:188px; flex-shrink:0; border-right:2px solid #c8c8c8; }
+.cs-grid { flex:1; display:flex; flex-direction:column; }
+.cs-day-headers { display:flex; border-bottom:2px solid #c8c8c8; background:#f8f8f8; }
+.cs-dh-spacer { width:0; flex-shrink:0; }
+.cs-day-hdr { flex:1; padding:5px 6px 4px; text-align:center; font-size:11.5px; font-weight:600; color:#444; border-right:1px solid #ddd; border-bottom:1px solid transparent; }
+.cs-day-hdr .day-name { display:block; }
+.cs-day-hdr .day-date { display:block; font-size:13px; font-weight:700; }
+.cs-day-hdr.today { background:#fce4ec; color:#b71c1c; }
+.cs-day-hdr.today .day-date { color:#b71c1c; }
+.cs-time-row { display:flex; font-size:9.5px; color:#bbb; border-bottom:1px solid #ebebeb; }
+.cs-time-lbl { width:188px; flex-shrink:0; display:flex; justify-content:flex-end; padding-right:6px; align-items:center; height:16px; border-right:2px solid #c8c8c8; font-size:9.5px; color:#bbb; }
+.cs-time-tick { flex:1; border-right:1px solid #f0f0f0; height:16px; position:relative; }
+.cs-time-tick::before { content:''; position:absolute; left:0; top:0; bottom:0; width:1px; background:#e0e0e0; }
+
+/* Row types */
+.cs-sidebar-grp { background:#e8eaf6; border-bottom:1px solid #c8c8c8; padding:5px 10px; font-size:12px; font-weight:700; color:#1a237e; display:flex; align-items:center; gap:4px; height:30px; }
+.cs-sidebar-emp { border-bottom:1px solid #eee; padding:4px 10px; font-size:12px; color:#333; display:flex; flex-direction:column; justify-content:center; height:72px; }
+.cs-sidebar-emp .emp-name { font-weight:600; font-size:12px; }
+.cs-sidebar-emp .emp-job { font-size:10.5px; color:#888; margin-top:1px; }
+.cs-sidebar-open { border-bottom:1px solid #eee; padding:4px 10px; font-size:11.5px; color:#777; display:flex; align-items:center; height:36px; font-style:italic; }
+
+.cs-row { display:flex; }
+.cs-grp-cell { flex:1; background:#e8eaf6; border-bottom:1px solid #c8c8c8; border-right:1px solid #ddd; height:30px; position:relative; }
+.cs-grp-cell.today { background:#ede7f6; }
+.cs-grp-cell.violation { background:#ffebee; }
+.cs-emp-cell { flex:1; border-bottom:1px solid #eee; border-right:1px solid #ddd; height:72px; position:relative; overflow:visible; }
+.cs-emp-cell.today { background:rgba(255,235,238,0.25); }
+.cs-open-cell { flex:1; border-bottom:1px solid #eee; border-right:1px solid #ddd; height:36px; position:relative; }
+.cs-shift { position:absolute; left:3px; right:3px; border-radius:2px; padding:2px 4px; font-size:10px; color:#fff; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,0.2); }
+.cs-shift.pharmacist { background:#5c35a0; }
+.cs-shift.tech { background:#7b52c1; }
+.cs-shift.open-shift { background:#78909c; }
+.cs-shift.violation { background:#c62828; }
+.cs-violation-flag { position:absolute; top:2px; right:3px; background:#c62828; color:#fff; font-size:8.5px; font-weight:800; padding:1px 4px; border-radius:2px; z-index:5; letter-spacing:0.2px; }
+.cs-today-bar { position:absolute; top:0; bottom:0; left:calc(50% - 1px); width:2px; background:rgba(198,40,40,0.7); z-index:8; pointer-events:none; }
+.cs-violation-banner { background:#ffebee; border:1.5px solid #c62828; border-radius:3px; margin:4px; padding:2px 6px; font-size:10px; color:#b71c1c; font-weight:700; display:flex; align-items:center; gap:3px; }
+
+/* Error banner (inline, below toolbar) */
+.cs-error-banner { display:none; align-items:center; gap:10px; padding:7px 14px 7px 16px; background:#fdecea; border-bottom:1px solid #f5c6c2; font-size:13px; color:#333; flex-shrink:0; }
+.cs-error-banner.visible { display:flex; }
+.cs-error-icon { width:18px; height:18px; border-radius:50%; background:#d32f2f; color:#fff; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.cs-error-close { margin-left:auto; flex-shrink:0; border:1px solid #bbb; background:#f5f5f5; color:#555; font-size:13px; padding:2px 9px; cursor:pointer; border-radius:2px; line-height:1.4; }
+.cs-error-close:hover { background:#e0e0e0; }
+
+/* Bottom tab panel */
+.cs-bottom-panel { flex-shrink:0; border-top:1px solid #ddd; display:flex; flex-direction:column; background:#fff; }
+.cs-tab-content { font-size:12.5px; color:#444; max-height:160px; overflow-y:auto; }
+.cs-tab-content.rv-expanded { max-height:none; overflow:visible; }
+.cs-tab-strip { display:flex; justify-content:center; align-items:flex-end; gap:2px; padding:0 16px; border-top:1px solid #ddd; background:#f5f5f5; }
+.cs-tab { padding:8px 22px; font-size:13px; color:#555; cursor:pointer; border:1px solid transparent; border-bottom:none; border-radius:4px 4px 0 0; margin-bottom:-1px; background:#f5f5f5; position:relative; }
+.cs-tab:hover { color:#333; background:#eeeeee; }
+.cs-tab.cs-tab-active { background:#fff; color:#222; border-color:#ddd; font-weight:500; box-shadow:0 -1px 0 #fff; }
+
+/* Shift-bar warning icon + tooltip */
+.cs-shift.has-warn { overflow:visible; }
+.shift-warn-wrap { position:absolute; top:3px; right:4px; z-index:20; cursor:pointer; display:inline-flex; align-items:flex-start; }
+.shift-warn-wrap:hover .shift-warn-tooltip { display:block; }
+.shift-warn-tooltip { display:none; position:absolute; bottom:calc(100% + 7px); right:-6px; width:230px; background:#333; color:#fff; font-size:11.5px; line-height:1.55; padding:8px 11px; border-radius:5px; white-space:normal; z-index:500; pointer-events:none; box-shadow:0 3px 12px rgba(0,0,0,0.30); }
+.shift-warn-tooltip::after { content:''; position:absolute; top:100%; right:12px; border:6px solid transparent; border-top-color:#333; }
+
+/* Day-column violation highlight (shown on Refresh) */
+.cs-day-hdr.rv-alert { background:#ffcdd2 !important; color:#b71c1c !important; border-bottom:2px solid #e57373; }
+.cs-grp-cell.rv-alert  { background:rgba(198,40,40,0.10) !important; border-left:2px solid #ef9a9a; border-right:2px solid #ef9a9a; }
+.cs-emp-cell.rv-alert  { background:rgba(198,40,40,0.07) !important; border-left:2px solid #ef9a9a; border-right:2px solid #ef9a9a; }
+.cs-open-cell.rv-alert { border-left:2px solid #ef9a9a; border-right:2px solid #ef9a9a; }
+
+/* Rule Violation panel */
+.rv-panel { display:flex; flex-direction:column; background:#fff; border-top:2px solid #1565c0; }
+.rv-summary-bar { display:flex; align-items:center; padding:7px 14px; border-bottom:1px solid #e0e0e0; gap:16px; flex-wrap:wrap; background:#fff; }
+.rv-total { font-size:13px; color:#333; font-weight:500; white-space:nowrap; }
+.rv-filter-chip { display:flex; align-items:center; gap:5px; font-size:12.5px; color:#333; cursor:pointer; white-space:nowrap; user-select:none; }
+.rv-filter-chip input[type=checkbox] { margin:0; width:13px; height:13px; cursor:pointer; accent-color:#1565c0; }
+.rv-dot-red { width:10px; height:10px; border-radius:50%; background:#d32f2f; display:inline-block; flex-shrink:0; }
+.rv-warn-tri { color:#e65100; font-size:13px; line-height:1; }
+.rv-info-circ { color:#1565c0; font-size:13px; line-height:1; }
+.rv-emp-label { font-size:12.5px; color:#555; white-space:nowrap; }
+.rv-emp-sel { border:1px solid #bbb; padding:4px 28px 4px 12px; font-size:12.5px; border-radius:16px; background:#fff; color:#333; cursor:pointer; appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; }
+.rv-reload-btn { background:#00796b; color:#fff; border:none; padding:5px 16px; border-radius:16px; font-size:12.5px; cursor:pointer; display:flex; align-items:center; gap:5px; white-space:nowrap; }
+.rv-reload-btn:hover { background:#00695c; }
+.rv-panel-acts { margin-left:auto; display:flex; align-items:center; gap:8px; }
+.rv-act-icon { color:#777; font-size:17px; cursor:pointer; padding:1px 3px; line-height:1; }
+.rv-act-icon:hover { color:#333; }
+.rv-close-icon { color:#777; font-size:16px; cursor:pointer; line-height:1; padding:1px 4px; }
+.rv-close-icon:hover { color:#333; }
+.rv-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+.rv-table thead tr { background:#fff; }
+.rv-table thead th { padding:8px 14px; text-align:left; font-weight:600; color:#333; font-size:12px; border-bottom:1px solid #ddd; white-space:nowrap; cursor:pointer; }
+.rv-table thead th:hover { background:#f5f5f5; }
+.rv-th-sort { color:#999; font-size:10px; margin-left:3px; }
+.rv-th-filter { float:right; color:#bbb; font-size:12px; cursor:pointer; }
+.rv-th-filter:hover { color:#555; }
+.rv-table tbody td { padding:7px 14px; border-bottom:1px solid #eee; color:#444; vertical-align:top; font-size:12.5px; }
+.rv-table tbody tr:hover td { background:#f5f5f5; }
+.rv-name-truncated { color:#1565c0; font-size:12px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     NAV DRAWER (global overlay, outside all screens)
+     ══════════════════════════════════════════════════════════ -->
+<div id="nav-overlay" class="nav-drawer-overlay" onclick="closeNavDrawer()"></div>
+<div id="nav-drawer" class="nav-drawer">
+  <div class="nd-header">
+    <span class="ukg-badge">UKG</span>
+    <span class="nd-close" onclick="closeNavDrawer()">✕</span>
+  </div>
+  <div style="overflow-y:auto; flex:1;">
+    <div class="nd-section">Setup</div>
+    <div class="nd-item" onclick="closeDrawerGoTo('setup')">Time Application Setup</div>
+    <div class="nd-item" onclick="closeDrawerGoTo('job-ratio-list')">Job Ratio <span style="margin-left:6px;background:#2e7d32;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;">NEW</span></div>
+    <div class="nd-item" onclick="closeDrawerGoTo('schedule-rule-sets')">Schedule Rule Sets</div>
+    <div class="nd-section">Scheduling</div>
+    <div class="nd-item" id="nd-current-sched" onclick="closeDrawerGoTo('current-schedule')">📅 Current Schedule</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 1 — TIME APPLICATION SETUP
+     ══════════════════════════════════════════════════════════ -->
+<div id="screen-setup" class="screen">
+  <div class="ukg-header">
+    <span class="hamburger" onclick="toggleNavDrawer()">☰</span>
+    <span class="ukg-badge">UKG</span>
+    <span class="ukg-title">Time application setup</span>
+    <div class="ukg-help">?</div>
+  </div>
+
+  <div class="page-body">
+    <div class="setup-h1">Setup</div>
+    <a class="expand-all">Expand All</a>
+
+    <div class="setup-grid">
+      <!-- Col 1 -->
+      <div>
+        <div class="setup-row"><span>Access Profiles</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Accruals</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Activities Setup</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Attendance Setup</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Attestation</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Business Process Setup</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Business Structure Setup</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Calendar Views Setup</span><span class="arrow">▼</span></div>
+      </div>
+
+      <!-- Col 2 -->
+      <div>
+        <div class="setup-row"><span>Common Setup</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span class="setup-section-link">Display Preferences</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Employee Self Service</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Employment Terms</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span class="setup-section-link">Event/Notification</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Forecaster Setup</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span class="setup-section-link">HCM Profile Setup</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Integrations Setup</span><span class="arrow">▼</span></div>
+      </div>
+
+      <!-- Col 3 — Scheduler Setup expanded -->
+      <div>
+        <div class="setup-row"><span>KPI Builder</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Leave Setup</span><span class="arrow">▼</span></div>
+        <div class="setup-row"><span>Pay Policies</span><span class="arrow">▼</span></div>
+
+        <div class="sch-header">
+          <span>Scheduler Setup</span>
+          <span style="color:#999; font-size:11px;">▲</span>
+        </div>
+        <div>
+          <div class="sch-sub-link">Pattern Templates</div>
+
+          <!-- ★ NEW: Job Ratio — clickable -->
+          <div class="sch-new-item" onclick="goTo('job-ratio-list')">
+            Job Ratio <span class="new-badge">NEW</span>
+          </div>
+
+          <div class="sch-sub-header">Schedule Rules</div>
+
+          <!-- ★ Schedule Rule Sets — clickable -->
+          <div class="sch-sub-link nav" onclick="goTo('schedule-rule-sets')">Schedule Rule Sets</div>
+
+          <div class="sch-sub-link">Schedule Event Rule</div>
+          <div class="sch-sub-link">Occurrence Definition</div>
+          <div class="sch-sub-link">Schedule Event</div>
+          <div class="sch-sub-link">Period Definition</div>
+
+          <div class="sch-sub-header">Incentive Scheduling</div>
+          <div class="sch-sub-link">Incentive Profile</div>
+          <div class="sch-sub-link">Incentive Definition</div>
+          <div class="sch-sub-link">Incentive Level</div>
+
+          <div class="sch-sub-header">Predictive Scheduling</div>
+          <div class="sch-sub-link">Schedule Change Criteria</div>
+          <div class="sch-sub-link">Predictive Scheduling Bonuses</div>
+          <div class="sch-sub-link">Predictive Scheduling Rules</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fab-group">
+    <div class="fab fab-gear">⚙</div>
+    <div class="fab fab-minus">−</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 2 — JOB RATIO LIST
+     ══════════════════════════════════════════════════════════ -->
+<div id="screen-job-ratio-list" class="screen">
+  <div class="ukg-header">
+    <span class="hamburger" onclick="toggleNavDrawer()">☰</span>
+    <span class="ukg-badge">UKG</span>
+    <span class="ukg-title">Job Ratio</span>
+    <div class="ukg-help">?</div>
+  </div>
+
+  <div class="breadcrumb">
+    <a onclick="goTo('setup')">Setup</a> ›
+    <span>Scheduler Setup</span> ›
+    <span>Job Ratio</span>
+  </div>
+
+  <div class="page-body">
+    <div class="page-title">Job ratio</div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="tb-btn active"><span class="icon">⊞</span><span>Column<br>Selection</span></div>
+        <div class="tb-btn active"><span class="icon">⊟</span><span>Filter</span></div>
+      </div>
+      <div class="toolbar-right">
+        <div class="tb-action create" onclick="goTo('job-ratio-form', {mode:'create'})">
+          <span class="icon">⊕</span><span>Create</span>
+        </div>
+        <div class="tb-action" id="jr-btn-edit" onclick="editSelectedJr()">
+          <span class="icon">✎</span><span>Edit</span>
+        </div>
+        <div class="tb-action" id="jr-btn-delete" onclick="deleteSelectedJr()">
+          <span class="icon">⊖</span><span>Delete</span>
+        </div>
+      </div>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name <span class="sort-arrow">↑</span></th>
+          <th>Supervising Job</th>
+          <th>Supervised Job</th>
+          <th>Job Ratio</th>
+          <th>Location Type</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="jr-list-body"></tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 3 — JOB RATIO FORM (Create / Edit)
+     ══════════════════════════════════════════════════════════ -->
+<div id="screen-job-ratio-form" class="screen">
+  <div class="ukg-header">
+    <span class="hamburger" onclick="toggleNavDrawer()">☰</span>
+    <span class="ukg-badge">UKG</span>
+    <span class="ukg-title">Job Ratio</span>
+    <div class="ukg-help">?</div>
+  </div>
+
+  <div class="breadcrumb">
+    <a onclick="goTo('setup')">Setup</a> ›
+    <span>Scheduler Setup</span> ›
+    <a onclick="goTo('job-ratio-list')">Job Ratio</a> ›
+    <span id="form-crumb">Create</span>
+  </div>
+
+  <div class="page-body">
+    <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:4px;">
+      <div>
+        <div class="form-title" id="form-heading">Create Job Ratio</div>
+        <div class="required-note">* Required Information</div>
+      </div>
+      <div class="form-action-bar" style="margin-bottom:0;">
+        <button class="btn-cancel" onclick="goTo('job-ratio-list')">Cancel</button>
+        <button class="btn-save" onclick="saveJobRatio()">Save</button>
+      </div>
+    </div>
+
+    <hr class="config-divider">
+
+    <div class="config-fields">
+      <span class="field-label req">Name</span>
+      <div>
+        <input class="field-input wide" type="text" id="jr-name" placeholder="e.g. CA 1:1 Retail Pharmacy" oninput="clearFieldError('jr-name')">
+        <div class="field-error-msg" id="jr-name-err">Name is required.</div>
+      </div>
+
+      <span class="field-label">Description</span>
+      <textarea class="field-input wide desc" id="jr-desc" placeholder="Optional description…"></textarea>
+
+      <span class="field-label req">Supervising Job</span>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <select class="field-select" id="jr-sup-job">
+          <option>Pharmacist</option>
+          <option>Lead Pharmacist</option>
+        </select>
+        <span style="font-size:12px; color:#777; white-space:nowrap;">Ratio:</span>
+        <input class="field-num" type="number" id="jr-sup-ratio" value="1" min="1" max="99">
+      </div>
+
+      <span class="field-label req">Supervised Job</span>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <select class="field-select" id="jr-sub-job">
+          <option>Pharmacy Technician</option>
+          <option>Certified Pharmacy Technician</option>
+        </select>
+        <span style="font-size:12px; color:#777; white-space:nowrap;">Ratio:</span>
+        <input class="field-num" type="number" id="jr-sub-ratio" value="1" min="1" max="99">
+      </div>
+
+      <span class="field-label"></span>
+      <div class="info-box">
+        <span style="font-size:14px; margin-right:4px;">ℹ</span>
+        <strong>About the Ratio:</strong> The ratio configured is for each schedule for the selected jobs. A violation occurs if the supervised employee count exceeds the allowed ratio compared with supervising jobs on a shift.
+      </div>
+
+      <span class="field-label req">Location Type</span>
+      <select class="field-select" id="jr-loc-type">
+        <option value="Assigned Location">Assigned Location</option>
+        <option value="Retail">Retail</option>
+        <option value="Central Fill">Central Fill</option>
+        <option value="Mail Order">Mail Order</option>
+      </select>
+    </div>
+
+    <input type="hidden" id="jr-edit-id">
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 5a — SCHEDULE RULE SETS (Org tab)
+     ══════════════════════════════════════════════════════════ -->
+<div id="screen-schedule-rule-sets" class="screen">
+  <div class="ukg-header">
+    <span class="hamburger" onclick="toggleNavDrawer()">☰</span>
+    <span class="ukg-badge">UKG</span>
+    <span class="ukg-title">Schedule Rule Sets</span>
+    <div class="ukg-help">?</div>
+  </div>
+
+  <div class="breadcrumb">
+    <a onclick="goTo('setup')">Setup</a> ›
+    <span>Scheduler Setup</span> ›
+    <span>Schedule Rule Sets</span>
+  </div>
+
+  <div class="page-body">
+    <div class="srs-title">Schedule Rule Sets</div>
+    <div class="srs-refreshed" id="srs-refresh-time">Last Refreshed: —</div>
+
+    <div class="srs-tabs">
+      <div class="srs-tab" onclick="alert('Employee Rule Sets — not in scope for this prototype.')">Employee Rule Sets</div>
+      <div class="srs-tab active">Organizational Rule Sets</div>
+    </div>
+
+    <div class="srs-btnbar">
+      <button class="srs-btn" onclick="openOrgDialog(null)">New</button>
+      <button class="srs-btn" id="srs-dup" disabled>Duplicate ▸</button>
+      <button class="srs-btn" id="srs-edit" disabled onclick="editSelectedOrg()">Edit ▸</button>
+      <button class="srs-btn" id="srs-activate" disabled>Activate</button>
+      <button class="srs-btn" id="srs-inactivate" disabled>Inactivate</button>
+      <button class="srs-btn" id="srs-delete" disabled onclick="deleteSelectedOrg()">Delete</button>
+      <button class="srs-btn" onclick="renderOrgList()">Refresh</button>
+    </div>
+
+    <div class="srs-search">
+      <input type="text" id="srs-q" value="*" onkeydown="if(event.key==='Enter') renderOrgList()">
+      <button onclick="renderOrgList()">Search</button>
+    </div>
+
+    <table class="org-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody id="org-list-body"></tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN 5b — ORG RULE EDIT DIALOG (overlay)
+     ══════════════════════════════════════════════════════════ -->
+<div id="org-dialog" class="dialog-overlay">
+  <div class="dialog-box">
+
+    <div class="dialog-titlebar">
+      <span>⚠ Not secure &nbsp;|&nbsp; <span id="dlg-title">Edit Organizational Rule Set</span> – Google Chrome</span>
+      <div class="win-btns">
+        <span title="Minimise">−</span>
+        <span title="Maximise">□</span>
+        <span title="Close" onclick="closeOrgDialog()">✕</span>
+      </div>
+    </div>
+
+    <div class="dialog-body">
+
+      <!-- Fields matching screenshot exactly -->
+      <div class="dlg-grid">
+        <label>*Name:</label>
+        <div>
+          <input class="dlg-input" type="text" id="org-name" oninput="clearFieldError('org-name')">
+          <div class="field-error-msg" id="org-name-err">Name is required.</div>
+        </div>
+
+        <label class="top">Description:</label>
+        <textarea class="dlg-textarea" id="org-desc"></textarea>
+
+        <label>Week Start Day:</label>
+        <div>
+          <select class="dlg-select-sm"><option>Sunday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option></select>
+        </div>
+      </div>
+
+      <!-- Tab row -->
+      <div class="dlg-tabs">
+        <div class="dlg-tab">Job</div>
+        <div class="dlg-tab">Hours</div>
+        <div class="dlg-tab">Overtime</div>
+        <div class="dlg-tab">Shifts</div>
+        <div class="dlg-tab">Days</div>
+        <div class="dlg-tab">Certifications</div>
+        <div class="dlg-tab">Rest</div>
+        <div class="dlg-tab">Period Hours</div>
+        <div class="dlg-tab">Events</div>
+        <div class="dlg-tab">Split Shift</div>
+        <div class="dlg-tab">Extensible Rules</div>
+        <div class="dlg-tab active">
+          Job Ratio
+          <span style="margin-left:5px; background:#fff; color:#1565c0; font-size:9px; font-weight:800; padding:1px 5px; border-radius:3px;">NEW</span>
+        </div>
+      </div>
+
+      <!-- Job Ratio tab content -->
+      <div class="jr-toolbar">
+        <button class="jr-icon-btn" style="color:#b71c1c;" onclick="clearOrgJrRow()" title="Remove">🗑</button>
+        <button class="jr-icon-btn" style="color:#1565c0; font-size:22px; font-weight:900; line-height:1;" onclick="showToast('Multiple rows — coming in next iteration.','info')" title="Add row">+</button>
+      </div>
+
+      <table class="jr-table">
+        <thead>
+          <tr>
+            <th style="width:36px;"></th>
+            <th style="width:170px;">Severity</th>
+            <th>Job Ratios</th>
+            <th style="width:145px;">Location Type</th>
+          </tr>
+        </thead>
+        <tbody id="org-jr-rows"></tbody>
+      </table>
+
+      <div class="info-note">
+        <strong>ℹ Location Type</strong> is automatically derived from the selected Job Ratio rule and cannot be edited here.
+        To change it, update the Job Ratio definition under <em>Scheduler Setup → Job Ratio</em>.
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button class="dlg-btn-save" onclick="saveOrgRule(true)">Save and Assign to Location</button>
+      <button class="dlg-btn-save" onclick="saveOrgRule(false)" style="background:#0c4a3e; border-color:#0c4a3e;">Save &amp; Close</button>
+      <button class="dlg-btn-cancel" onclick="closeOrgDialog()">Cancel</button>
+    </div>
+
+    <input type="hidden" id="org-edit-id">
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ASSIGN TO LOCATION DIALOG
+     ══════════════════════════════════════════════════════════ -->
+<div id="assign-dialog" class="dialog-overlay">
+  <div class="dialog-box" style="width:860px; max-width:96vw; display:flex; flex-direction:column; max-height:88vh;">
+
+    <div class="dialog-titlebar">
+      <span>⚠ Not secure &nbsp;|&nbsp; Edit locations – Google Chrome</span>
+      <div class="win-btns">
+        <span title="Minimise">−</span>
+        <span title="Maximise">□</span>
+        <span title="Close" onclick="closeAssignDialog()">✕</span>
+      </div>
+    </div>
+
+    <div style="padding:10px 16px 4px; font-size:16px; font-weight:600; color:#222;">Edit locations –</div>
+
+    <!-- Locations selected bar -->
+    <div class="assign-sel-bar">
+      <span class="assign-sel-toggle">&#9660;&nbsp; Locations selected</span>
+      <div style="margin-left:auto; display:flex; align-items:center; gap:6px; font-size:12px; color:#444;">
+        <span>As of</span>
+        <input type="text" value="4/22/2026" style="border:1px solid #bbb; padding:2px 7px; font-size:12px; width:88px; border-radius:2px;">
+        <span style="font-size:15px; color:#1565c0; cursor:pointer;">&#128197;</span>
+      </div>
+    </div>
+
+    <!-- Grey breadcrumb bar (static hierarchy label) -->
+    <div class="assign-crumb-bar">
+      <span>Walmart US &rsaquo; Region &rsaquo; State &rsaquo; District &rsaquo; Store</span>
+      <div style="margin-left:auto; display:flex; gap:10px; align-items:center;">
+        <span style="color:#90caf9; font-size:14px; cursor:pointer;">&#9432;</span>
+        <span style="color:#1565c0; font-size:14px; font-weight:700; cursor:pointer;" onclick="closeAssignDialog()">&#10005;</span>
+      </div>
+    </div>
+
+    <!-- Select all + Search -->
+    <div class="assign-toolbar">
+      <span class="assign-select-all" onclick="assignSelectAll()">Select all</span>
+      <div style="margin-left:auto; display:flex; align-items:center; gap:4px;">
+        <input type="text" id="assign-search" placeholder="Search"
+               style="border:1px solid #bbb; padding:4px 10px; font-size:12.5px; width:185px; border-radius:2px;"
+               oninput="renderAssignCols()">
+        <span style="color:#777; font-size:15px; cursor:pointer;">&#128269;</span>
+      </div>
+    </div>
+
+    <!-- Back arrow + nav breadcrumb -->
+    <div class="assign-nav">
+      <span id="assign-back-btn" class="assign-back disabled" onclick="assignGoBack()">&#8592;</span>
+      <span id="assign-nav-crumb" style="font-size:12.5px; color:#555;"></span>
+    </div>
+
+    <!-- Two-column hierarchy -->
+    <div class="assign-columns">
+      <div class="assign-col">
+        <div class="assign-col-header">Locations</div>
+        <div id="assign-left-items"></div>
+      </div>
+      <div class="assign-col">
+        <div class="assign-col-header">Locations</div>
+        <div id="assign-right-items"></div>
+      </div>
+    </div>
+
+    <div class="assign-footer">
+      <button class="dlg-btn-save" onclick="saveAssignments()" style="padding:6px 32px; border-radius:20px;">Save</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SCREEN — CURRENT SCHEDULE
+     ══════════════════════════════════════════════════════════ -->
+<div id="screen-current-schedule" class="screen">
+  <div class="ukg-header">
+    <span class="hamburger" onclick="toggleNavDrawer()">☰</span>
+    <span class="ukg-badge">UKG</span>
+    <span class="ukg-title">Current Schedule</span>
+    <div style="margin-left:auto; display:flex; align-items:center; gap:14px;">
+      <span style="color:rgba(255,255,255,0.8); font-size:18px; cursor:pointer;">🔍</span>
+      <div class="ukg-help">?</div>
+      <span style="color:rgba(255,255,255,0.85); font-size:13px; cursor:pointer;">🔔<sup style="font-size:9px;">7</sup></span>
+    </div>
+  </div>
+
+  <!-- View controls bar -->
+  <div class="cs-view-bar">
+    <span class="cs-view-label">View by:</span>
+    <select class="cs-view-sel"><option>Schedule group</option><option>Employee</option><option>Job</option></select>
+    <span class="cs-view-label" style="margin-left:8px;">Timeframe:</span>
+    <select class="cs-view-sel"><option>Yesterday Plus 6 Days</option><option>Current Week</option><option>Next Week</option></select>
+    <span class="cs-view-label" style="margin-left:8px;">Location:</span>
+    <select class="cs-view-sel"><option>All Home Locations</option><option>Store #1042 – Burbank</option><option>CA District 1</option></select>
+    <span class="cs-refresh-note">🔄 Loaded 2:32 AM</span>
+  </div>
+
+  <!-- Action toolbar -->
+  <div class="cs-toolbar">
+    <div class="cs-tb-btn"><span class="ic">👤</span>Assign</div>
+    <div class="cs-tb-btn"><span class="ic">✖</span>Unassign</div>
+    <div class="cs-tb-sep"></div>
+    <div class="cs-tb-btn"><span class="ic">↔</span>Insert shift transfer</div>
+    <div class="cs-tb-btn"><span class="ic">⊞</span>Insert shift template</div>
+    <div class="cs-tb-btn"><span class="ic">🏷</span>Segment tag</div>
+    <div class="cs-tb-btn"><span class="ic">💬</span>Comment</div>
+    <div class="cs-tb-btn"><span class="ic">$</span>Paycode</div>
+    <div class="cs-tb-sep"></div>
+    <div class="cs-tb-btn"><span class="ic">⎘</span>Copy/Paste</div>
+    <div class="cs-tb-btn"><span class="ic">🗑</span>Delete</div>
+    <div class="cs-tb-btn"><span class="ic">🔒</span>Lock/Unlock</div>
+    <div class="cs-tb-btn"><span class="ic">⇄</span>Swap</div>
+    <div class="cs-tb-btn"><span class="ic">⚡</span>Quick actions</div>
+    <div class="cs-tb-right">
+      <button class="cs-tb-share">Share</button>
+      <div class="cs-tb-btn" onclick="refreshCsSchedule()"><span class="ic">🔄</span>Refresh</div>
+      <button class="cs-tb-save" onclick="showCsError()">Save</button>
+    </div>
+  </div>
+
+  <!-- Inline error banner (shown on Save when violations exist) -->
+  <div class="cs-error-banner" id="cs-error-banner">
+    <span class="cs-error-icon">!</span>
+    <span><strong>Error</strong> The schedule cannot be saved because of blocking rule violations. Store #1042 – Burbank / Pharmacy – Retail Standard: Job ratio &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Rodriguez, K., 4/22/2026 11:00 AM</span>
+    <button class="cs-error-close" onclick="closeCsError()">✕</button>
+  </div>
+
+  <div class="cs-body">
+    <div class="cs-cal-wrap">
+
+      <!-- SIDEBAR -->
+      <div class="cs-sidebar">
+        <!-- Header spacer (same height as day header) -->
+        <div style="height:44px; border-bottom:2px solid #c8c8c8; background:#f8f8f8; display:flex; align-items:center; padding-left:10px; font-size:10.5px; color:#999;">
+          Store #1042 – Burbank
+        </div>
+        <!-- Open shifts group -->
+        <div class="cs-sidebar-grp">▶ Open shifts (2)</div>
+        <!-- Pharmacy Team group -->
+        <div class="cs-sidebar-grp">▼ Pharmacy Team</div>
+        <div class="cs-sidebar-emp">
+          <span class="emp-name">Morrison, J.</span>
+          <span class="emp-job">Pharmacist</span>
+        </div>
+        <div class="cs-sidebar-emp">
+          <span class="emp-name">Patel, R.</span>
+          <span class="emp-job">Pharmacy Technician</span>
+        </div>
+        <div class="cs-sidebar-emp">
+          <span class="emp-name">Chen, L.</span>
+          <span class="emp-job">Pharmacy Technician</span>
+        </div>
+        <div class="cs-sidebar-emp">
+          <span class="emp-name">Rodriguez, K.</span>
+          <span class="emp-job">Pharmacy Technician</span>
+        </div>
+        <!-- Support group -->
+        <div class="cs-sidebar-grp">▶ Cashiers / Support [3]</div>
+      </div>
+
+      <!-- MAIN GRID -->
+      <div class="cs-grid">
+
+        <!-- Day headers -->
+        <div class="cs-day-headers">
+          <!-- Tue -->
+          <div class="cs-day-hdr">
+            <span class="day-name">Tue</span>
+            <span class="day-date">4/21</span>
+          </div>
+          <!-- Wed = TODAY -->
+          <div class="cs-day-hdr today">
+            <span class="day-name">Wed ◀ Today</span>
+            <span class="day-date">4/22</span>
+          </div>
+          <!-- Thu -->
+          <div class="cs-day-hdr">
+            <span class="day-name">Thu</span>
+            <span class="day-date">4/23</span>
+          </div>
+          <!-- Fri -->
+          <div class="cs-day-hdr">
+            <span class="day-name">Fri</span>
+            <span class="day-date">4/24</span>
+          </div>
+          <!-- Sat -->
+          <div class="cs-day-hdr">
+            <span class="day-name">Sat</span>
+            <span class="day-date">4/25</span>
+          </div>
+          <!-- Sun -->
+          <div class="cs-day-hdr">
+            <span class="day-name">Sun</span>
+            <span class="day-date">4/26</span>
+          </div>
+          <!-- Mon -->
+          <div class="cs-day-hdr">
+            <span class="day-name">Mon</span>
+            <span class="day-date">4/27</span>
+          </div>
+        </div>
+
+        <!-- Time scale markers (decorative) -->
+        <div class="cs-time-row">
+          <div style="font-size:9.5px; color:#bbb; width:100%; display:flex; border-bottom:1px solid #f0f0f0;">
+            <div style="flex:1; text-align:center; padding:2px 0; border-right:1px solid #f0f0f0; font-size:9px; color:#bbb;">8A</div>
+            <div style="flex:1; text-align:center; padding:2px 0; border-right:1px solid #f0f0f0; font-size:9px; color:#bbb;">10A</div>
+            <div style="flex:1; text-align:center; padding:2px 0; border-right:1px solid #f0f0f0; font-size:9px; color:#bbb;">12P</div>
+            <div style="flex:1; text-align:center; padding:2px 0; border-right:1px solid #f0f0f0; font-size:9px; color:#bbb;">2P</div>
+            <div style="flex:1; text-align:center; padding:2px 0; border-right:1px solid #f0f0f0; font-size:9px; color:#bbb;">4P</div>
+            <div style="flex:1; text-align:center; padding:2px 0; border-right:1px solid #f0f0f0; font-size:9px; color:#bbb;">6P</div>
+            <div style="flex:1; text-align:center; padding:2px 0; font-size:9px; color:#bbb;">8P</div>
+          </div>
+        </div>
+
+        <!-- ── Group header row: Pharmacy Team ── -->
+        <div class="cs-row">
+          <div class="cs-grp-cell"></div>
+          <div class="cs-grp-cell today"></div>
+          <div class="cs-grp-cell"></div>
+          <div class="cs-grp-cell"></div>
+          <div class="cs-grp-cell"></div>
+          <div class="cs-grp-cell"></div>
+          <div class="cs-grp-cell"></div>
+        </div>
+
+        <!-- ── Morrison, J. (Pharmacist) ── 8:00 AM – 5:00 PM, no Sunday -->
+        <!-- 8am=14%, dur=9h=64% -->
+        <div class="cs-row">
+          <div class="cs-emp-cell"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell today"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"></div>
+          <div class="cs-emp-cell"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+        </div>
+
+        <!-- ── Patel, R. (Pharm Tech) ── 9:00 AM – 5:00 PM, no Sat/Sun -->
+        <!-- 9am=21%, dur=8h=57% -->
+        <div class="cs-row">
+          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell today"><div class="cs-shift tech" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"></div>
+          <div class="cs-emp-cell"></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
+        </div>
+
+        <!-- ── Chen, L. (Pharm Tech) ── 8:00 AM – 4:30 PM -->
+        <!-- 8am: 14.3%   4:30pm: (16.5-6)/14=75%  dur=8.5h=60.7% -->
+        <div class="cs-row">
+          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
+          <div class="cs-emp-cell today"><div class="cs-shift tech" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
+          <div class="cs-emp-cell"></div>
+          <div class="cs-emp-cell"></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
+        </div>
+
+        <!-- ── Rodriguez, K. (Pharm Tech) ── 10:00 AM – 5:00 PM, Wed + Sat only -->
+        <!-- 10am=29%, dur=7h=50% -->
+        <div class="cs-row">
+          <div class="cs-emp-cell"></div>
+          <div class="cs-emp-cell today"><div class="cs-shift tech" style="top:14px;left:29%;width:50%;height:44px;">10:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"></div>
+          <div class="cs-emp-cell"></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:29%;width:50%;height:44px;">10:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"></div>
+          <div class="cs-emp-cell"></div>
+        </div>
+
+        <!-- ── Cashiers / Support (collapsed) ── -->
+        <div class="cs-row">
+          <div class="cs-grp-cell"></div>
+          <div class="cs-grp-cell today"></div>
+          <div class="cs-grp-cell"></div>
+          <div class="cs-grp-cell"></div>
+          <div class="cs-grp-cell"></div>
+          <div class="cs-grp-cell"></div>
+          <div class="cs-grp-cell"></div>
+        </div>
+
+      </div><!-- end cs-grid -->
+    </div><!-- end cs-cal-wrap -->
+
+  </div><!-- end cs-body -->
+
+  <!-- ── Bottom tab panel ─────────────────────────────── -->
+  <div class="cs-bottom-panel" id="cs-bottom-panel">
+
+    <!-- Tab content area -->
+    <div class="cs-tab-content" id="cs-tab-metrics" style="display:none;">
+      <div style="padding:14px 20px; font-size:12.5px; color:#888; font-style:italic;">No metrics data available for the selected timeframe.</div>
+    </div>
+    <div class="cs-tab-content" id="cs-tab-comments" style="display:none;">
+      <div style="padding:14px 20px; font-size:12.5px; color:#888; font-style:italic;">No comments for this schedule period.</div>
+    </div>
+    <div class="cs-tab-content rv-expanded" id="cs-tab-rule-violation" style="display:none;">
+      <div class="rv-panel">
+
+        <!-- Summary / filter bar -->
+        <div class="rv-summary-bar">
+          <span class="rv-total">Total <strong>[2]</strong></span>
+
+          <label class="rv-filter-chip">
+            <input type="checkbox" checked>
+            <span class="rv-dot-red"></span>
+            No save <strong>[2]</strong>
+          </label>
+
+          <label class="rv-filter-chip">
+            <input type="checkbox" checked>
+            <span class="rv-warn-tri">⚠</span>
+            Warnings <strong>[0]</strong>
+          </label>
+
+          <label class="rv-filter-chip">
+            <input type="checkbox" checked>
+            <span class="rv-info-circ">ℹ</span>
+            Informational <strong>[0]</strong>
+          </label>
+
+          <span class="rv-emp-label">Employee</span>
+          <select class="rv-emp-sel">
+            <option>All employees</option>
+            <option>Morrison, J.</option>
+            <option>Patel, R.</option>
+            <option>Chen, L.</option>
+            <option>Rodriguez, K.</option>
+          </select>
+
+          <button class="rv-reload-btn">↻&nbsp; Reload</button>
+
+          <div class="rv-panel-acts">
+            <span class="rv-act-icon" title="Grid view">⠿</span>
+            <span class="rv-act-icon" title="Expand">⤢</span>
+            <span class="rv-close-icon" title="Close" onclick="switchCsTab('audit')">✕</span>
+          </div>
+        </div>
+
+        <!-- Violations table -->
+        <table class="rv-table">
+          <thead>
+            <tr>
+              <th>Date <span class="rv-th-sort">↑ ↓</span></th>
+              <th>Name <span class="rv-th-sort">↓</span></th>
+              <th>Employee/Org. <span class="rv-th-sort">↓</span></th>
+              <th>Rule type <span class="rv-th-sort">↓</span></th>
+              <th>Description <span class="rv-th-sort">↓</span><span class="rv-th-filter">▼</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>4/22/2026</td>
+              <td><span class="rv-name-truncated" title="Store #1042 – Burbank / Pharmacy – Retail Standard">...Burbank / Pharmacy – Retail Standard</span></td>
+              <td>Organization</td>
+              <td>Job Ratio</td>
+              <td>Job ratio &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Patel, R. &amp; Chen, L., 4/22/2026 8:00 AM</td>
+            </tr>
+            <tr>
+              <td>4/22/2026</td>
+              <td><span class="rv-name-truncated" title="Store #1042 – Burbank / Pharmacy – Retail Standard">...Burbank / Pharmacy – Retail Standard</span></td>
+              <td>Organization</td>
+              <td>Job Ratio</td>
+              <td>Job ratio &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Rodriguez, K., 4/22/2026 11:00 AM</td>
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+    </div>
+    <div class="cs-tab-content" id="cs-tab-audit">
+      <div style="padding:14px 20px; font-size:12.5px; color:#888; font-style:italic;">No audit entries for the selected period.</div>
+    </div>
+
+    <!-- Tab strip -->
+    <div class="cs-tab-strip">
+      <div class="cs-tab" onclick="switchCsTab('metrics')" id="cstab-metrics">Metrics</div>
+      <div class="cs-tab" onclick="switchCsTab('comments')" id="cstab-comments">Comments</div>
+      <div class="cs-tab" onclick="switchCsTab('rule-violation')" id="cstab-rule-violation">Rule violation</div>
+      <div class="cs-tab cs-tab-active" onclick="switchCsTab('audit')" id="cstab-audit">Audit</div>
+    </div>
+
+  </div><!-- end cs-bottom-panel -->
+</div>
+
+<!-- ── Toast notification ────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT — Navigation + Data + Interactions
+     ══════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ── Data store (namespaced localStorage) ───────────────── */
+const NS = 'jr_proto_';
+const DB = {
+  get(k)    { try { return JSON.parse(localStorage.getItem(NS + k)); } catch { return null; } },
+  set(k, v) { localStorage.setItem(NS + k, JSON.stringify(v)); }
+};
+
+/* ── Seed default data on first load ───────────────────── */
+function seedData() {
+  if (!DB.get('jobRatios')) {
+    DB.set('jobRatios', [
+      { id:1, name:'CA 1:1 Retail Pharmacy',  desc:'California state rule: pharmacist-to-technician ratio 1:1 for retail pharmacy locations.', supJob:'Pharmacist', supRatio:1, subJob:'Pharmacy Technician', subRatio:1, locType:'Retail',       active:true  },
+      { id:2, name:'CA 1:1 Central Fill',     desc:'',  supJob:'Pharmacist', supRatio:1, subJob:'Pharmacy Technician', subRatio:1, locType:'Central Fill', active:true  },
+      { id:3, name:'IL 1:2 Retail Pharmacy',  desc:'',  supJob:'Pharmacist', supRatio:1, subJob:'Pharmacy Technician', subRatio:2, locType:'Retail',       active:true  },
+      { id:4, name:'TX 1:3 Retail Pharmacy',  desc:'',  supJob:'Pharmacist', supRatio:1, subJob:'Pharmacy Technician', subRatio:3, locType:'Retail',       active:true  },
+      { id:5, name:'WA 1:2 Retail Pharmacy',  desc:'',  supJob:'Pharmacist', supRatio:1, subJob:'Pharmacy Technician', subRatio:2, locType:'Retail',       active:false },
+      { id:6, name:'NY 1:2 Retail Pharmacy',  desc:'',  supJob:'Pharmacist', supRatio:1, subJob:'Pharmacy Technician', subRatio:2, locType:'Retail',       active:true  },
+    ]);
+  }
+  if (!DB.get('orgRuleSets')) {
+    DB.set('orgRuleSets', [
+      { id:1, name:'Default Org Rule Set',        desc:'Default organizational rule set for all locations',          jrId:null, severity:'Not Considered' },
+      { id:2, name:'Pharmacy \u2013 Central Fill', desc:'Org rule set for central fill pharmacy locations',          jrId:2,    severity:'No Save' },
+      { id:3, name:'Pharmacy \u2013 Mail Order',   desc:'Org rule set for mail order pharmacy locations',            jrId:null, severity:'Not Considered' },
+      { id:4, name:'Pharmacy \u2013 Retail Standard', desc:'Standard rule set for retail pharmacy locations',        jrId:1,    severity:'No Save' },
+      { id:5, name:'Retail Store Standard',        desc:'Standard rule set for all retail store locations',          jrId:null, severity:'Not Considered' },
+      { id:6, name:'Vision Center Standard',       desc:'Standard rule set for vision center locations',             jrId:null, severity:'Not Considered' },
+    ]);
+  }
+}
+
+/* ── Navigation ─────────────────────────────────────────── */
+let _params = {};
+let _selectedJrId  = null;
+let _selectedOrgId = null;
+
+function goTo(screenId, params) {
+  _params = params || {};
+  _selectedJrId  = null;
+  _selectedOrgId = null;
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screenId).classList.add('active');
+  window.scrollTo(0, 0);
+
+  if (screenId === 'job-ratio-list')      { renderJrList(); }
+  if (screenId === 'job-ratio-form')      { setupJrForm(); }
+  if (screenId === 'schedule-rule-sets')  { renderOrgList(); refreshSrsBtns(); refreshTime(); }
+}
+
+/* ── Helpers ────────────────────────────────────────────── */
+function h(str) {
+  return String(str || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function nextId(arr) {
+  return arr.length ? Math.max(...arr.map(x => x.id)) + 1 : 1;
+}
+
+function showToast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type === 'info' ? ' info' : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function clearFieldError(id) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove('field-error'); }
+  const err = document.getElementById(id + '-err');
+  if (err) err.style.display = 'none';
+}
+
+function showFieldError(id, msg) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('field-error');
+  const err = document.getElementById(id + '-err');
+  if (err) { err.textContent = msg || 'Required.'; err.style.display = 'block'; }
+}
+
+function refreshTime() {
+  const el = document.getElementById('srs-refresh-time');
+  if (el) {
+    const now = new Date();
+    el.textContent = 'Last Refreshed: ' + now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   SCREEN 2 — JOB RATIO LIST
+   ══════════════════════════════════════════════════════════ */
+function renderJrList() {
+  const ratios = DB.get('jobRatios') || [];
+  const tbody  = document.getElementById('jr-list-body');
+
+  if (!ratios.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No job ratios yet. Click <strong>Create</strong> to add one.</td></tr>';
+    refreshJrBtns();
+    return;
+  }
+
+  tbody.innerHTML = ratios.map(r => `
+    <tr data-id="${r.id}"
+        onclick="selectJrRow(${r.id}, this)"
+        ondblclick="goTo('job-ratio-form', {mode:'edit', id:${r.id}})">
+      <td class="link"
+          onclick="event.stopPropagation(); goTo('job-ratio-form', {mode:'edit', id:${r.id}})">${h(r.name)}</td>
+      <td>${h(r.supJob)}</td>
+      <td>${h(r.subJob)}</td>
+      <td style="text-align:center; font-weight:600; color:#333;">${r.supRatio}:${r.subRatio}</td>
+      <td>${h(r.locType)}</td>
+      <td>
+        <div class="toggle-wrap">
+          <label class="toggle" onclick="event.stopPropagation();">
+            <input type="checkbox" ${r.active ? 'checked' : ''}
+                   onchange="toggleJr(${r.id}, this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="toggle-label ${r.active ? 'on' : 'off'}" id="jrl-${r.id}">
+            ${r.active ? 'Active' : 'Inactive'}
+          </span>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  refreshJrBtns();
+}
+
+function selectJrRow(id, row) {
+  document.querySelectorAll('#jr-list-body tr').forEach(r => r.classList.remove('selected'));
+  row.classList.add('selected');
+  _selectedJrId = id;
+  refreshJrBtns();
+}
+
+function refreshJrBtns() {
+  const has = !!_selectedJrId;
+  const edit = document.getElementById('jr-btn-edit');
+  const del  = document.getElementById('jr-btn-delete');
+  if (has) { edit.classList.add('enabled'); del.classList.add('enabled'); }
+  else     { edit.classList.remove('enabled'); del.classList.remove('enabled'); }
+}
+
+function editSelectedJr() {
+  if (_selectedJrId) goTo('job-ratio-form', { mode:'edit', id:_selectedJrId });
+}
+
+function deleteSelectedJr() {
+  if (!_selectedJrId) return;
+  const ratios = DB.get('jobRatios') || [];
+  const r = ratios.find(x => x.id === _selectedJrId);
+  if (!r) return;
+  if (!confirm(`Delete "${r.name}"?\n\nThis cannot be undone.`)) return;
+  DB.set('jobRatios', ratios.filter(x => x.id !== _selectedJrId));
+  _selectedJrId = null;
+  showToast(`"${r.name}" deleted.`);
+  renderJrList();
+}
+
+function toggleJr(id, active) {
+  const ratios = DB.get('jobRatios') || [];
+  const r = ratios.find(x => x.id === id);
+  if (!r) return;
+  r.active = active;
+  DB.set('jobRatios', ratios);
+  const lbl = document.getElementById('jrl-' + id);
+  if (lbl) { lbl.textContent = active ? 'Active' : 'Inactive'; lbl.className = 'toggle-label ' + (active ? 'on' : 'off'); }
+}
+
+/* ══════════════════════════════════════════════════════════
+   SCREEN 3 — JOB RATIO FORM
+   ══════════════════════════════════════════════════════════ */
+function setupJrForm() {
+  const isEdit = _params.mode === 'edit';
+  clearFieldError('jr-name');
+
+  document.getElementById('form-crumb').textContent   = isEdit ? 'Edit' : 'Create';
+  document.getElementById('jr-edit-id').value         = '';
+
+  if (isEdit && _params.id) {
+    const r = (DB.get('jobRatios') || []).find(x => x.id === _params.id);
+    if (r) {
+      document.getElementById('form-heading').textContent  = 'Edit ' + r.name;
+      document.getElementById('jr-edit-id').value          = r.id;
+      document.getElementById('jr-name').value             = r.name;
+      document.getElementById('jr-desc').value             = r.desc || '';
+      document.getElementById('jr-sup-job').value          = r.supJob;
+      document.getElementById('jr-sup-ratio').value        = r.supRatio;
+      document.getElementById('jr-sub-job').value          = r.subJob;
+      document.getElementById('jr-sub-ratio').value        = r.subRatio;
+      document.getElementById('jr-loc-type').value         = r.locType;
+    }
+  } else {
+    document.getElementById('form-heading').textContent = 'Create Job Ratio';
+    document.getElementById('jr-name').value            = '';
+    document.getElementById('jr-desc').value            = '';
+    document.getElementById('jr-sup-job').value         = 'Pharmacist';
+    document.getElementById('jr-sup-ratio').value       = 1;
+    document.getElementById('jr-sub-job').value         = 'Pharmacy Technician';
+    document.getElementById('jr-sub-ratio').value       = 1;
+    document.getElementById('jr-loc-type').value        = 'Assigned Location';
+  }
+}
+
+function saveJobRatio() {
+  const name = document.getElementById('jr-name').value.trim();
+  if (!name) { showFieldError('jr-name', 'Name is required.'); return; }
+
+  const ratios  = DB.get('jobRatios') || [];
+  const editId  = document.getElementById('jr-edit-id').value;
+  const payload = {
+    name,
+    desc:     document.getElementById('jr-desc').value.trim(),
+    supJob:   document.getElementById('jr-sup-job').value,
+    supRatio: parseInt(document.getElementById('jr-sup-ratio').value) || 1,
+    subJob:   document.getElementById('jr-sub-job').value,
+    subRatio: parseInt(document.getElementById('jr-sub-ratio').value) || 1,
+    locType:  document.getElementById('jr-loc-type').value,
+    active:   true,
+  };
+
+  if (editId) {
+    const r = ratios.find(x => x.id === parseInt(editId));
+    if (r) Object.assign(r, payload);
+    showToast(`"${name}" updated.`);
+  } else {
+    ratios.push({ id: nextId(ratios), ...payload });
+    showToast(`"${name}" created.`);
+  }
+
+  DB.set('jobRatios', ratios);
+  goTo('job-ratio-list');
+}
+
+/* ══════════════════════════════════════════════════════════
+   SCREEN 5a — SCHEDULE RULE SETS
+   ══════════════════════════════════════════════════════════ */
+function renderOrgList() {
+  const rules  = DB.get('orgRuleSets') || [];
+  const ratios = DB.get('jobRatios')   || [];
+  const q      = (document.getElementById('srs-q')?.value || '').replace('*','').trim().toLowerCase();
+  const tbody  = document.getElementById('org-list-body');
+  _selectedOrgId = null;
+  refreshSrsBtns();
+
+  const filtered = q
+    ? rules.filter(r => r.name.toLowerCase().includes(q) || (r.desc||'').toLowerCase().includes(q))
+    : rules;
+
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="3">No results. Click <strong>New</strong> to create an organizational rule set.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => {
+    const jr = r.jrId ? ratios.find(x => x.id === r.jrId) : null;
+    return `
+      <tr data-id="${r.id}"
+          onclick="selectOrgRow(${r.id}, this)"
+          ondblclick="openOrgDialog(${r.id})">
+        <td class="link">${h(r.name)}</td>
+        <td>${h(r.desc || '')}</td>
+      </tr>`;
+  }).join('');
+}
+
+function selectOrgRow(id, row) {
+  document.querySelectorAll('#org-list-body tr').forEach(r => r.classList.remove('selected'));
+  row.classList.add('selected');
+  _selectedOrgId = id;
+  refreshSrsBtns();
+}
+
+function refreshSrsBtns() {
+  const has = !!_selectedOrgId;
+  ['srs-dup','srs-edit','srs-activate','srs-inactivate','srs-delete'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !has;
+  });
+}
+
+function editSelectedOrg() {
+  if (_selectedOrgId) openOrgDialog(_selectedOrgId);
+}
+
+function deleteSelectedOrg() {
+  if (!_selectedOrgId) return;
+  const rules = DB.get('orgRuleSets') || [];
+  const r = rules.find(x => x.id === _selectedOrgId);
+  if (!r) return;
+  if (!confirm(`Delete "${r.name}"?`)) return;
+  DB.set('orgRuleSets', rules.filter(x => x.id !== _selectedOrgId));
+  _selectedOrgId = null;
+  showToast(`"${r.name}" deleted.`);
+  renderOrgList();
+}
+
+/* ══════════════════════════════════════════════════════════
+   SCREEN 5b — ORG RULE EDIT DIALOG
+   ══════════════════════════════════════════════════════════ */
+function openOrgDialog(id) {
+  clearFieldError('org-name');
+  document.getElementById('org-edit-id').value = id || '';
+
+  const isEdit = !!id;
+  document.getElementById('dlg-title').textContent =
+    isEdit ? 'Edit Organizational Rule Set' : 'New Organizational Rule Set';
+
+  let jrId = null, severity = 'Not Considered';
+
+  if (isEdit) {
+    const r = (DB.get('orgRuleSets') || []).find(x => x.id === id);
+    if (r) {
+      document.getElementById('org-name').value = r.name;
+      document.getElementById('org-desc').value = r.desc || '';
+      jrId     = r.jrId;
+      severity = r.severity || 'Not Considered';
+    }
+  } else {
+    document.getElementById('org-name').value = '';
+    document.getElementById('org-desc').value = '';
+  }
+
+  buildOrgJrRow(jrId, severity);
+  document.getElementById('org-dialog').classList.add('open');
+}
+
+function closeOrgDialog() {
+  document.getElementById('org-dialog').classList.remove('open');
+}
+
+function buildOrgJrRow(selectedJrId, severity) {
+  const ratios  = DB.get('jobRatios') || [];
+  const sevOpts = ['Informational','No Save','Warning','Not Considered'];
+
+  const ratioOpts = ratios.map(r =>
+    `<option value="${r.id}" ${r.id === selectedJrId ? 'selected' : ''}>${h(r.name)}</option>`
+  ).join('');
+
+  const jr = selectedJrId ? ratios.find(x => x.id === selectedJrId) : null;
+  const locType = jr ? jr.locType : '—';
+
+  document.getElementById('org-jr-rows').innerHTML = `
+    <tr>
+      <td style="text-align:center; width:36px;">
+        <button class="jr-icon-btn" style="color:#b71c1c;" onclick="clearOrgJrRow()" title="Clear row">🗑</button>
+      </td>
+      <td>
+        <select class="jr-select" id="org-jr-sev" style="width:155px;">
+          ${sevOpts.map(s => `<option ${s === severity ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <select class="jr-select" id="org-jr-id" style="width:100%;" onchange="onJrDropdownChange()">
+          <option value="">— Select Job Ratio —</option>
+          ${ratioOpts}
+        </select>
+      </td>
+      <td>
+        <div class="jr-readonly" id="org-jr-loctype">${h(locType)}</div>
+      </td>
+    </tr>
+    <tr>
+      <td></td>
+      <td colspan="3" style="color:#bbb; font-style:italic; font-size:11.5px; padding-top:8px;">
+        Click <strong style="color:#1565c0; cursor:pointer;">+</strong> to add another rule…
+      </td>
+    </tr>`;
+}
+
+function onJrDropdownChange() {
+  const sel    = document.getElementById('org-jr-id');
+  const id     = parseInt(sel.value);
+  const ratios = DB.get('jobRatios') || [];
+  const r      = ratios.find(x => x.id === id);
+  document.getElementById('org-jr-loctype').textContent = r ? r.locType : '—';
+}
+
+function clearOrgJrRow() {
+  const sel = document.getElementById('org-jr-id');
+  if (sel) sel.value = '';
+  const lt = document.getElementById('org-jr-loctype');
+  if (lt) lt.textContent = '—';
+}
+
+function saveOrgRule(assignAfter = false) {
+  const name = document.getElementById('org-name').value.trim();
+  if (!name) { showFieldError('org-name', 'Name is required.'); return; }
+
+  const rules  = DB.get('orgRuleSets') || [];
+  const editId = document.getElementById('org-edit-id').value;
+  const jrSel  = document.getElementById('org-jr-id');
+  const jrId   = jrSel && jrSel.value ? parseInt(jrSel.value) : null;
+  const sev    = document.getElementById('org-jr-sev')?.value || 'Not Considered';
+
+  const payload = {
+    name,
+    desc:     document.getElementById('org-desc').value.trim(),
+    jrId,
+    severity: sev,
+  };
+
+  if (editId) {
+    const r = rules.find(x => x.id === parseInt(editId));
+    if (r) Object.assign(r, payload);
+    showToast(`"${name}" updated.`);
+  } else {
+    rules.push({ id: nextId(rules), ...payload });
+    showToast(`"${name}" created.`);
+  }
+
+  DB.set('orgRuleSets', rules);
+  closeOrgDialog();
+  renderOrgList();
+  if (assignAfter) openAssignDialog();
+}
+
+/* ══════════════════════════════════════════════════════════
+   ASSIGN TO LOCATION DIALOG
+   ══════════════════════════════════════════════════════════ */
+
+const ASSIGN_TREE = [
+  { id:'walmart-us',  name:'Walmart US',                  path:'Walmart US',                            parentId:null         },
+  { id:'r-west',      name:'West Region',                 path:'Walmart US / West Region',              parentId:'walmart-us' },
+  { id:'r-south',     name:'South Region',                path:'Walmart US / South Region',             parentId:'walmart-us' },
+  { id:'r-midwest',   name:'Midwest Region',              path:'Walmart US / Midwest Region',           parentId:'walmart-us' },
+  { id:'r-northeast', name:'Northeast Region',            path:'Walmart US / Northeast Region',         parentId:'walmart-us' },
+  { id:'s-ca',  name:'California',              path:'… / West Region / California',         parentId:'r-west'      },
+  { id:'s-wa',  name:'Washington',              path:'… / West Region / Washington',         parentId:'r-west'      },
+  { id:'s-tx',  name:'Texas',                  path:'… / South Region / Texas',             parentId:'r-south'     },
+  { id:'s-il',  name:'Illinois',               path:'… / Midwest Region / Illinois',        parentId:'r-midwest'   },
+  { id:'s-ny',  name:'New York',               path:'… / Northeast Region / New York',      parentId:'r-northeast' },
+  { id:'d-ca1', name:'CA District 1',          path:'… / California / CA District 1',       parentId:'s-ca' },
+  { id:'d-ca2', name:'CA District 2',          path:'… / California / CA District 2',       parentId:'s-ca' },
+  { id:'d-wa1', name:'WA District 1',          path:'… / Washington / WA District 1',       parentId:'s-wa' },
+  { id:'d-tx1', name:'TX District 1',          path:'… / Texas / TX District 1',            parentId:'s-tx' },
+  { id:'d-tx2', name:'TX District 2 – Houston',path:'… / Texas / TX District 2',            parentId:'s-tx' },
+  { id:'d-il1', name:'IL District 1',          path:'… / Illinois / IL District 1',         parentId:'s-il' },
+  { id:'d-ny1', name:'NY District 1',          path:'… / New York / NY District 1',         parentId:'s-ny' },
+  { id:'loc-1042', name:'Store #1042 – Burbank',       path:'… / CA District 1 / Store #1042', parentId:'d-ca1' },
+  { id:'loc-1043', name:'Store #1043 – Glendale',      path:'… / CA District 1 / Store #1043', parentId:'d-ca1' },
+  { id:'loc-1110', name:'Store #1110 – Los Angeles',   path:'… / CA District 2 / Store #1110', parentId:'d-ca2' },
+  { id:'loc-2001', name:'Store #2001 – Seattle',       path:'… / WA District 1 / Store #2001', parentId:'d-wa1' },
+  { id:'loc-2210', name:'Store #2210 – Austin',        path:'… / TX District 1 / Store #2210', parentId:'d-tx1' },
+  { id:'loc-2211', name:'Store #2211 – Dallas',        path:'… / TX District 1 / Store #2211', parentId:'d-tx1' },
+  { id:'loc-2300', name:'Store #2300 – Houston',       path:'… / TX District 2 / Store #2300', parentId:'d-tx2' },
+  { id:'loc-2301', name:'Store #2301 – Houston North', path:'… / TX District 2 / Store #2301', parentId:'d-tx2' },
+  { id:'loc-4001', name:'Store #4001 – Chicago',       path:'… / IL District 1 / Store #4001', parentId:'d-il1' },
+  { id:'loc-4002', name:'Store #4002 – Springfield',   path:'… / IL District 1 / Store #4002', parentId:'d-il1' },
+  { id:'loc-5100', name:'Store #5100 – Albany',        path:'… / NY District 1 / Store #5100', parentId:'d-ny1' },
+  { id:'loc-5101', name:'Store #5101 – Buffalo',       path:'… / NY District 1 / Store #5101', parentId:'d-ny1' },
+];
+
+function atNode(id)      { return ASSIGN_TREE.find(n => n.id === id); }
+function childrenOf(pid) { return ASSIGN_TREE.filter(n => n.parentId === pid); }
+
+let _aStack = [];     // [{leftParentId, leftHiId}] — drill history
+let _aLPId  = null;   // current left-column parent node id (null = root)
+let _aLHiId = null;   // currently highlighted left-column node id
+let _aSel   = new Set(); // checked node IDs
+
+function openAssignDialog() {
+  _aStack = [];
+  _aLPId  = null;
+  const top = childrenOf(null);
+  _aLHiId = top.length ? top[0].id : null;
+  _aSel   = new Set();
+  const srch = document.getElementById('assign-search');
+  if (srch) srch.value = '';
+  renderAssignDialog();
+  document.getElementById('assign-dialog').classList.add('open');
+}
+
+function closeAssignDialog() {
+  document.getElementById('assign-dialog').classList.remove('open');
+}
+
+function renderAssignDialog() {
+  /* Build nav breadcrumb */
+  const parts = [{ label:'Home', fn: null }];
+  _aStack.forEach((f, i) => {
+    const n = atNode(f.leftHiId);
+    if (n) parts.push({ label: n.name, fn: `assignNavTo(${i})` });
+  });
+  if (_aLHiId) { const n = atNode(_aLHiId); if (n) parts.push({ label: n.name, fn: null }); }
+
+  document.getElementById('assign-nav-crumb').innerHTML = parts.map((p, i) => {
+    const isLast = i === parts.length - 1;
+    if (isLast) return `<strong>${h(p.label)}</strong>`;
+    if (p.fn)   return `<a style="color:#1565c0;cursor:pointer;" onclick="${p.fn}">${h(p.label)}</a>`;
+    return `<span style="color:#555;">${h(p.label)}</span>`;
+  }).join(' &rsaquo; ');
+
+  document.getElementById('assign-back-btn').classList.toggle('disabled', _aStack.length === 0);
+  renderAssignCols();
+}
+
+function renderAssignCols() {
+  const q = (document.getElementById('assign-search')?.value || '').toLowerCase().trim();
+  const leftItems  = childrenOf(_aLPId);
+  const rightItems = _aLHiId ? childrenOf(_aLHiId) : [];
+  const empty = '<div style="padding:12px 14px;color:#bbb;font-size:12px;font-style:italic;">No items</div>';
+
+  document.getElementById('assign-left-items').innerHTML =
+    leftItems.filter(n => !q || n.name.toLowerCase().includes(q))
+             .map(n => assignRowHtml(n, n.id === _aLHiId, 'left')).join('') || empty;
+
+  document.getElementById('assign-right-items').innerHTML =
+    rightItems.filter(n => !q || n.name.toLowerCase().includes(q))
+              .map(n => assignRowHtml(n, false, 'right')).join('') ||
+    '<div style="padding:12px 14px;color:#bbb;font-size:12px;font-style:italic;">No child nodes</div>';
+}
+
+function assignRowHtml(node, isHi, side) {
+  const hasCh  = childrenOf(node.id).length > 0;
+  const chk    = _aSel.has(node.id);
+  const cbIcon = chk ? '&#9632;' : '&#9633;';
+  return `
+  <div class="assign-row${isHi ? ' hi' : ''}" onclick="assignClickRow('${node.id}','${side}')">
+    <span class="assign-cb${chk ? ' on' : ''}">${cbIcon}</span>
+    <div class="assign-node-info">
+      <div class="assign-node-name">${h(node.name)}</div>
+      <div class="assign-node-path">${h(node.path)}</div>
+    </div>
+    <div class="assign-row-acts">
+      ${hasCh
+        ? `<span class="assign-drill" onclick="event.stopPropagation();assignDrill('${node.id}','${side}')" title="Drill down">&#9654;</span>`
+        : '<span style="width:18px;display:inline-block;"></span>'}
+      <span style="color:#90caf9;font-size:13px;cursor:pointer;" title="Info">&#9432;</span>
+    </div>
+  </div>`;
+}
+
+function assignClickRow(nodeId, side) {
+  if (side === 'left') {
+    _aLHiId = nodeId;
+    renderAssignDialog();
+  } else {
+    _aSel.has(nodeId) ? _aSel.delete(nodeId) : _aSel.add(nodeId);
+    renderAssignCols();
+  }
+}
+
+function assignDrill(nodeId, side) {
+  if (side === 'left') {
+    _aLHiId = nodeId;
+    renderAssignDialog();
+    return;
+  }
+  /* Drill into right-column item: push current state, advance */
+  _aStack.push({ leftParentId: _aLPId, leftHiId: _aLHiId });
+  _aLPId  = _aLHiId;
+  _aLHiId = nodeId;
+  renderAssignDialog();
+}
+
+function assignGoBack() {
+  if (!_aStack.length) return;
+  const prev = _aStack.pop();
+  _aLPId  = prev.leftParentId;
+  _aLHiId = prev.leftHiId;
+  renderAssignDialog();
+}
+
+function assignNavTo(stackIdx) {
+  while (_aStack.length > stackIdx + 1) _aStack.pop();
+  if (_aStack.length) {
+    const prev = _aStack.pop();
+    _aLPId  = prev.leftParentId;
+    _aLHiId = prev.leftHiId;
+  } else {
+    _aLPId  = null;
+    const top = childrenOf(null);
+    _aLHiId = top.length ? top[0].id : null;
+  }
+  renderAssignDialog();
+}
+
+function assignSelectAll() {
+  [...childrenOf(_aLPId), ...(_aLHiId ? childrenOf(_aLHiId) : [])].forEach(n => _aSel.add(n.id));
+  renderAssignCols();
+}
+
+function saveAssignments() {
+  const count = _aSel.size;
+  closeAssignDialog();
+  renderOrgList();
+  showToast(`Assigned to ${count} location${count !== 1 ? 's' : ''} successfully.`);
+}
+
+/* ── Close dialog on backdrop click ─────────────────────── */
+document.getElementById('org-dialog').addEventListener('click', function(e) {
+  if (e.target === this) closeOrgDialog();
+});
+document.getElementById('assign-dialog').addEventListener('click', function(e) {
+  if (e.target === this) closeAssignDialog();
+});
+
+/* ══════════════════════════════════════════════════════════
+   CURRENT SCHEDULE — ERROR BANNER
+   ══════════════════════════════════════════════════════════ */
+function showCsError() {
+  document.getElementById('cs-error-banner').classList.add('visible');
+}
+
+function closeCsError() {
+  document.getElementById('cs-error-banner').classList.remove('visible');
+  document.querySelectorAll('#screen-current-schedule .rv-alert').forEach(el => el.classList.remove('rv-alert'));
+  document.querySelectorAll('#screen-current-schedule .cs-shift').forEach(el => el.classList.remove('violation'));
+  document.querySelectorAll('#screen-current-schedule .shift-warn-wrap').forEach(el => el.remove());
+  document.querySelectorAll('#screen-current-schedule .cs-shift.has-warn').forEach(el => el.classList.remove('has-warn'));
+}
+
+function refreshCsSchedule() {
+  /* Show the inline error banner */
+  showCsError();
+
+  /* Remove any stale state from a previous refresh */
+  document.querySelectorAll('#screen-current-schedule .shift-warn-wrap').forEach(el => el.remove());
+
+  /* SVG warning triangle matching reference icon */
+  const iconSvg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 46" width="18" height="16">' +
+      '<path d="M26 2 Q27.5 2 28.5 3.8 L50 41 Q51.5 44 49 44 H3 Q0.5 44 2 41 L23.5 3.8 Q24.5 2 26 2Z"' +
+        ' fill="#d32f2f" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<rect x="22" y="13" width="8" height="16" rx="2.5" fill="white"/>' +
+      '<rect x="22" y="33" width="8" height="7" rx="2.5" fill="white"/>' +
+    '</svg>';
+
+  const tooltip = 'Ratio compliance rule violation: the supervising and supervised job ratio should not exceed 1:2 ratio.';
+
+  const warnHtml =
+    '<span class="shift-warn-wrap">' +
+      iconSvg +
+      '<div class="shift-warn-tooltip">' + tooltip + '</div>' +
+    '</span>';
+
+  /* Inject icon into the top-right corner of each purple shift box on Wed 4/22 */
+  document.querySelectorAll('#screen-current-schedule .cs-emp-cell.today .cs-shift').forEach(shift => {
+    if (!shift.querySelector('.shift-warn-wrap')) {
+      shift.classList.add('has-warn');
+      shift.insertAdjacentHTML('beforeend', warnHtml);
+    }
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   CURRENT SCHEDULE — BOTTOM TABS
+   ══════════════════════════════════════════════════════════ */
+const CS_TABS = ['metrics','comments','rule-violation','audit'];
+
+function switchCsTab(name) {
+  CS_TABS.forEach(t => {
+    const content = document.getElementById('cs-tab-' + t);
+    const tab     = document.getElementById('cstab-' + t);
+    if (content) content.style.display = t === name ? '' : 'none';
+    if (tab)     tab.classList.toggle('cs-tab-active', t === name);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   NAV DRAWER
+   ══════════════════════════════════════════════════════════ */
+function toggleNavDrawer() {
+  const overlay = document.getElementById('nav-overlay');
+  const drawer  = document.getElementById('nav-drawer');
+  const isOpen  = drawer.classList.contains('open');
+  if (isOpen) {
+    overlay.classList.remove('open');
+    drawer.classList.remove('open');
+  } else {
+    overlay.classList.add('open');
+    drawer.classList.add('open');
+  }
+}
+
+function closeNavDrawer() {
+  document.getElementById('nav-overlay').classList.remove('open');
+  document.getElementById('nav-drawer').classList.remove('open');
+}
+
+function closeDrawerGoTo(screenId) {
+  closeNavDrawer();
+  // Highlight active nav item
+  document.querySelectorAll('.nd-item').forEach(el => el.classList.remove('nd-active'));
+  const active = document.getElementById('nd-current-sched');
+  if (screenId === 'current-schedule' && active) active.classList.add('nd-active');
+  goTo(screenId);
+}
+
+/* ── Boot ───────────────────────────────────────────────── */
+seedData();
+goTo('setup');
+</script>
+</body>
+</html>
