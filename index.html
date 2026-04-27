@@ -482,9 +482,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
         <div class="tb-action create" onclick="goTo('job-ratio-form', {mode:'create'})">
           <span class="icon">⊕</span><span>Create</span>
         </div>
-        <div class="tb-action" id="jr-btn-edit" onclick="editSelectedJr()">
-          <span class="icon">✎</span><span>Edit</span>
-        </div>
         <div class="tb-action" id="jr-btn-delete" onclick="deleteSelectedJr()">
           <span class="icon">⊖</span><span>Delete</span>
         </div>
@@ -499,7 +496,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
           <th>Supervised Job</th>
           <th>Job Ratio</th>
           <th>Location Type</th>
-          <th>Status</th>
         </tr>
       </thead>
       <tbody id="jr-list-body"></tbody>
@@ -1229,35 +1225,23 @@ function renderJrList() {
   const tbody  = document.getElementById('jr-list-body');
 
   if (!ratios.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No job ratios yet. Click <strong>Create</strong> to add one.</td></tr>';
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No job ratios yet. Click <strong>Create</strong> to add one.</td></tr>';
     refreshJrBtns();
     return;
   }
 
-  tbody.innerHTML = ratios.map(r => `
-    <tr data-id="${r.id}"
-        onclick="selectJrRow(${r.id}, this)"
-        ondblclick="goTo('job-ratio-form', {mode:'edit', id:${r.id}})">
-      <td class="link"
-          onclick="event.stopPropagation(); goTo('job-ratio-form', {mode:'edit', id:${r.id}})">${h(r.name)}</td>
+  tbody.innerHTML = ratios.map(r => {
+    const assigned = (DB.get('orgRuleSets') || []).some(s => s.jrId === r.id);
+    return `
+    <tr data-id="${r.id}" onclick="selectJrRow(${r.id}, this)">
+      <td>${h(r.name)}</td>
       <td>${h(r.supJob)}</td>
       <td>${h(r.subJob)}</td>
       <td style="text-align:center; font-weight:600; color:#333;">${r.supRatio}:${r.subRatio}</td>
-      <td>${h(r.locType)}</td>
-      <td>
-        <div class="toggle-wrap">
-          <label class="toggle" onclick="event.stopPropagation();">
-            <input type="checkbox" ${r.active ? 'checked' : ''}
-                   onchange="toggleJr(${r.id}, this.checked)">
-            <span class="toggle-slider"></span>
-          </label>
-          <span class="toggle-label ${r.active ? 'on' : 'off'}" id="jrl-${r.id}">
-            ${r.active ? 'Active' : 'Inactive'}
-          </span>
-        </div>
-      </td>
+      <td>${h(r.locType)}${assigned ? ' <span style="font-size:11px;color:#888;margin-left:4px;" title="Assigned to Org Rule Set — cannot delete">🔒</span>' : ''}</td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 
   refreshJrBtns();
 }
@@ -1271,37 +1255,29 @@ function selectJrRow(id, row) {
 
 function refreshJrBtns() {
   const has = !!_selectedJrId;
-  const edit = document.getElementById('jr-btn-edit');
-  const del  = document.getElementById('jr-btn-delete');
-  if (has) { edit.classList.add('enabled'); del.classList.add('enabled'); }
-  else     { edit.classList.remove('enabled'); del.classList.remove('enabled'); }
+  const del = document.getElementById('jr-btn-delete');
+  if (has) { del.classList.add('enabled'); }
+  else     { del.classList.remove('enabled'); }
 }
 
-function editSelectedJr() {
-  if (_selectedJrId) goTo('job-ratio-form', { mode:'edit', id:_selectedJrId });
-}
 
 function deleteSelectedJr() {
   if (!_selectedJrId) return;
   const ratios = DB.get('jobRatios') || [];
   const r = ratios.find(x => x.id === _selectedJrId);
   if (!r) return;
-  if (!confirm(`Delete "${r.name}"?\n\nThis cannot be undone.`)) return;
+  const assigned = (DB.get('orgRuleSets') || []).some(s => s.jrId === r.id);
+  if (assigned) {
+    alert(`Cannot delete "${r.name}".\n\nThis Jobs Ratio rule is assigned to one or more Org Rule Sets and cannot be deleted.\nRemove it from all Org Rule Sets before deleting.`);
+    return;
+  }
+  if (!confirm(`Delete "${r.name}"?\n\nThis action cannot be undone.`)) return;
   DB.set('jobRatios', ratios.filter(x => x.id !== _selectedJrId));
   _selectedJrId = null;
   showToast(`"${r.name}" deleted.`);
   renderJrList();
 }
 
-function toggleJr(id, active) {
-  const ratios = DB.get('jobRatios') || [];
-  const r = ratios.find(x => x.id === id);
-  if (!r) return;
-  r.active = active;
-  DB.set('jobRatios', ratios);
-  const lbl = document.getElementById('jrl-' + id);
-  if (lbl) { lbl.textContent = active ? 'Active' : 'Inactive'; lbl.className = 'toggle-label ' + (active ? 'on' : 'off'); }
-}
 
 /* ══════════════════════════════════════════════════════════
    SCREEN 3 — JOB RATIO FORM
