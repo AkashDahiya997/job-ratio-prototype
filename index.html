@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1400">
-<title>Job Ratio – UKG Pro Interactive Prototype</title>
+<title>Job Ratios – UKG Pro Interactive Prototype</title>
 <style>
 /* ── Reset ──────────────────────────────────────────── */
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -59,7 +59,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .new-badge { margin-left: 8px; background: #2e7d32; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
 
 /* ══════════════════════════════════════════════════════
-   SCREEN 2 – JOB RATIO LIST
+   SCREEN 2 – JOB RATIOS LIST
    ══════════════════════════════════════════════════════ */
 .page-title { font-size: 16px; color: #333; font-weight: 400; margin-bottom: 12px; }
 .toolbar { display: flex; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 0; }
@@ -95,7 +95,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .toggle-label.off { color: #999; }
 
 /* ══════════════════════════════════════════════════════
-   SCREEN 3 – JOB RATIO FORM
+   SCREEN 3 – JOB RATIOS FORM
    ══════════════════════════════════════════════════════ */
 .form-title { font-size: 18px; color: #222; font-weight: 400; margin-bottom: 4px; }
 .required-note { font-size: 11.5px; color: #d32f2f; margin-bottom: 16px; }
@@ -357,7 +357,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
   <div style="overflow-y:auto; flex:1;">
     <div class="nd-section">Setup</div>
     <div class="nd-item" onclick="closeDrawerGoTo('setup')">Time Application Setup</div>
-    <div class="nd-item" onclick="closeDrawerGoTo('job-ratio-list')">Job Ratio <span style="margin-left:6px;background:#2e7d32;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;">NEW</span></div>
+    <div class="nd-item" onclick="closeDrawerGoTo('job-ratio-list')">Job Ratios <span style="margin-left:6px;background:#2e7d32;color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;">NEW</span></div>
     <div class="nd-item" onclick="closeDrawerGoTo('schedule-rule-sets')">Schedule Rule Sets</div>
     <div class="nd-section">Scheduling</div>
     <div class="nd-item" id="nd-current-sched" onclick="closeDrawerGoTo('current-schedule')">📅 Current Schedule</div>
@@ -417,9 +417,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
         <div>
           <div class="sch-sub-link">Pattern Templates</div>
 
-          <!-- ★ NEW: Job Ratio — clickable -->
+          <!-- ★ NEW: Job Ratios — clickable -->
           <div class="sch-new-item" onclick="goTo('job-ratio-list')">
-            Job Ratio <span class="new-badge">NEW</span>
+            Job Ratios <span class="new-badge">NEW</span>
           </div>
 
           <div class="sch-sub-header">Schedule Rules</div>
@@ -454,24 +454,24 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 
 
 <!-- ══════════════════════════════════════════════════════════
-     SCREEN 2 — JOB RATIO LIST
+     SCREEN 2 — JOB RATIOS LIST
      ══════════════════════════════════════════════════════════ -->
 <div id="screen-job-ratio-list" class="screen">
   <div class="ukg-header">
     <span class="hamburger" onclick="toggleNavDrawer()">☰</span>
     <span class="ukg-badge">UKG</span>
-    <span class="ukg-title">Job Ratio</span>
+    <span class="ukg-title">Job Ratios</span>
     <div class="ukg-help">?</div>
   </div>
 
   <div class="breadcrumb">
     <a onclick="goTo('setup')">Setup</a> ›
     <span>Scheduler Setup</span> ›
-    <span>Job Ratio</span>
+    <span>Job Ratios</span>
   </div>
 
   <div class="page-body">
-    <div class="page-title">Job ratio</div>
+    <div class="page-title">Job ratios</div>
 
     <div class="toolbar">
       <div class="toolbar-left">
@@ -494,7 +494,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
           <th>Name <span class="sort-arrow">↑</span></th>
           <th>Supervising Job</th>
           <th>Supervised Job</th>
-          <th>Job Ratio</th>
+          <th>Job Ratios</th>
           <th>Location Type</th>
         </tr>
       </thead>
@@ -505,27 +505,27 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 
 
 <!-- ══════════════════════════════════════════════════════════
-     SCREEN 3 — JOB RATIO FORM (Create / Edit)
+     SCREEN 3 — JOB RATIOS FORM (Create / Edit)
      ══════════════════════════════════════════════════════════ -->
 <div id="screen-job-ratio-form" class="screen">
   <div class="ukg-header">
     <span class="hamburger" onclick="toggleNavDrawer()">☰</span>
     <span class="ukg-badge">UKG</span>
-    <span class="ukg-title">Job Ratio</span>
+    <span class="ukg-title">Job Ratios</span>
     <div class="ukg-help">?</div>
   </div>
 
   <div class="breadcrumb">
     <a onclick="goTo('setup')">Setup</a> ›
     <span>Scheduler Setup</span> ›
-    <a onclick="goTo('job-ratio-list')">Job Ratio</a> ›
+    <a onclick="goTo('job-ratio-list')">Job Ratios</a> ›
     <span id="form-crumb">Create</span>
   </div>
 
   <div class="page-body">
     <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:4px;">
       <div>
-        <div class="form-title" id="form-heading">Create Job Ratio</div>
+        <div class="form-title" id="form-heading">Create Job Ratios</div>
         <div class="required-note">* Required Information</div>
       </div>
       <div class="form-action-bar" style="margin-bottom:0;">
@@ -688,12 +688,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
         <div class="dlg-tab">Split Shift</div>
         <div class="dlg-tab">Extensible Rules</div>
         <div class="dlg-tab active">
-          Job Ratio
+          Job Ratios
           <span style="margin-left:5px; background:#fff; color:#1565c0; font-size:9px; font-weight:800; padding:1px 5px; border-radius:3px;">NEW</span>
         </div>
       </div>
 
-      <!-- Job Ratio tab content -->
+      <!-- Job Ratios tab content -->
       <div class="jr-toolbar">
         <button class="jr-icon-btn" style="color:#b71c1c;" onclick="clearOrgJrRow()" title="Remove">🗑</button>
         <button class="jr-icon-btn" style="color:#1565c0; font-size:22px; font-weight:900; line-height:1;" onclick="showToast('Multiple rows — coming in next iteration.','info')" title="Add row">+</button>
@@ -712,8 +712,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
       </table>
 
       <div class="info-note">
-        <strong>ℹ Location Type</strong> is automatically derived from the selected Job Ratio rule and cannot be edited here.
-        To change it, update the Job Ratio definition under <em>Scheduler Setup → Job Ratio</em>.
+        <strong>ℹ Location Type</strong> is automatically derived from the selected Job Ratios rule and cannot be edited here.
+        To change it, update the Job Ratios definition under <em>Scheduler Setup → Job Ratios</em>.
       </div>
     </div>
 
@@ -851,7 +851,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
   <!-- Inline error banner (shown on Save when violations exist) -->
   <div class="cs-error-banner" id="cs-error-banner">
     <span class="cs-error-icon">!</span>
-    <span><strong>Error</strong> The schedule cannot be saved because of blocking rule violations. Store #1042 – Burbank / Pharmacy – Retail Standard: Job ratio &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Rodriguez, K., 4/22/2026 11:00 AM</span>
+    <span><strong>Error</strong> The schedule cannot be saved because of blocking rule violations. Store #1042 – Burbank / Pharmacy – Retail Standard: Job ratios &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Rodriguez, K., 4/22/2026 11:00 AM</span>
     <button class="cs-error-close" onclick="closeCsError()">✕</button>
   </div>
 
@@ -1087,15 +1087,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
               <td>4/22/2026</td>
               <td><span class="rv-name-truncated" title="Store #1042 – Burbank / Pharmacy – Retail Standard">...Burbank / Pharmacy – Retail Standard</span></td>
               <td>Organization</td>
-              <td>Job Ratio</td>
-              <td>Job ratio &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Patel, R. &amp; Chen, L., 4/22/2026 8:00 AM</td>
+              <td>Job Ratios</td>
+              <td>Job ratios &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Patel, R. &amp; Chen, L., 4/22/2026 8:00 AM</td>
             </tr>
             <tr>
               <td>4/22/2026</td>
               <td><span class="rv-name-truncated" title="Store #1042 – Burbank / Pharmacy – Retail Standard">...Burbank / Pharmacy – Retail Standard</span></td>
               <td>Organization</td>
-              <td>Job Ratio</td>
-              <td>Job ratio &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Rodriguez, K., 4/22/2026 11:00 AM</td>
+              <td>Job Ratios</td>
+              <td>Job ratios &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Rodriguez, K., 4/22/2026 11:00 AM</td>
             </tr>
           </tbody>
         </table>
@@ -1218,7 +1218,7 @@ function refreshTime() {
 }
 
 /* ══════════════════════════════════════════════════════════
-   SCREEN 2 — JOB RATIO LIST
+   SCREEN 2 — JOB RATIOS LIST
    ══════════════════════════════════════════════════════════ */
 function renderJrList() {
   const ratios = DB.get('jobRatios') || [];
@@ -1268,7 +1268,7 @@ function deleteSelectedJr() {
   if (!r) return;
   const assigned = (DB.get('orgRuleSets') || []).some(s => s.jrId === r.id);
   if (assigned) {
-    alert(`Cannot delete "${r.name}".\n\nThis Jobs Ratio rule is assigned to one or more Org Rule Sets and cannot be deleted.\nRemove it from all Org Rule Sets before deleting.`);
+    alert(`Cannot delete "${r.name}".\n\nThis Job Ratios rule is assigned to one or more Org Rule Sets and cannot be deleted.\nRemove it from all Org Rule Sets before deleting.`);
     return;
   }
   if (!confirm(`Delete "${r.name}"?\n\nThis action cannot be undone.`)) return;
@@ -1280,7 +1280,7 @@ function deleteSelectedJr() {
 
 
 /* ══════════════════════════════════════════════════════════
-   SCREEN 3 — JOB RATIO FORM
+   SCREEN 3 — JOB RATIOS FORM
    ══════════════════════════════════════════════════════════ */
 function setupJrForm() {
   const isEdit = _params.mode === 'edit';
@@ -1303,7 +1303,7 @@ function setupJrForm() {
       document.getElementById('jr-loc-type').value         = r.locType;
     }
   } else {
-    document.getElementById('form-heading').textContent = 'Create Job Ratio';
+    document.getElementById('form-heading').textContent = 'Create Job Ratios';
     document.getElementById('jr-name').value            = '';
     document.getElementById('jr-desc').value            = '';
     document.getElementById('jr-sup-job').value         = 'Pharmacist';
@@ -1464,7 +1464,7 @@ function buildOrgJrRow(selectedJrId, severity) {
       </td>
       <td>
         <select class="jr-select" id="org-jr-id" style="width:100%;" onchange="onJrDropdownChange()">
-          <option value="">— Select Job Ratio —</option>
+          <option value="">— Select Job Ratios —</option>
           ${ratioOpts}
         </select>
       </td>
@@ -1739,7 +1739,7 @@ function refreshCsSchedule() {
       '<rect x="22" y="33" width="8" height="7" rx="2.5" fill="white"/>' +
     '</svg>';
 
-  const tooltip = 'Ratio compliance rule violation: the supervising and supervised job ratio should not exceed 1:2 ratio.';
+  const tooltip = 'Ratio compliance rule violation: the supervising and supervised job ratios should not exceed 1:2 ratio.';
 
   const warnHtml =
     '<span class="shift-warn-wrap">' +
