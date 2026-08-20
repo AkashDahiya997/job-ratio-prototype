@@ -1130,9 +1130,11 @@ function populateSelectOptions(selectEl, options, selectedValue) {
 
 /* ── Seed default data on first load ───────────────────── */
 function seedData() {
-  if (!DB.get('csState')) {
-    DB.set('csState', { rodriguezAdded: false, violationTriggered: false });
-  }
+  /* Schedule Planner demo state is intentionally NOT persisted across a page
+     refresh — every fresh load of the URL starts from the pre-Save state
+     (Rodriguez hidden, no violation). It does persist across in-session
+     navigation between screens, since that doesn't reload the page. */
+  DB.set('csState', { rodriguezAdded: false, violationTriggered: false });
   if (!DB.get('jobRatios')) {
     DB.set('jobRatios', [
       { id:1, name:'CA 1:1 Retail Pharmacy',  desc:'California state rule: pharmacist-to-technician ratio 1:1 for retail pharmacy locations.', supJob:'Pharmacist', supRatio:1, subJob:'Pharmacy Technician', subRatio:1, locType:'Retail',       active:true  },
