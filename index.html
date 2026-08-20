@@ -76,9 +76,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .tb-action.enabled { color: #555; cursor: pointer; }
 .tb-action.enabled .icon { color: #555; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.data-table th { text-align: left; padding: 10px 12px; font-weight: 600; font-size: 12.5px; color: #222; border-bottom: 2px solid #ddd; }
+.data-table th { text-align: center; padding: 10px 12px; font-weight: 600; font-size: 12.5px; color: #222; border-bottom: 2px solid #ddd; }
 .data-table th .sort-arrow { color: #888; font-size: 10px; margin-left: 4px; }
-.data-table td { padding: 9px 12px; border-bottom: 1px solid #eee; color: #444; font-size: 12.5px; }
+.data-table td { padding: 9px 12px; border-bottom: 1px solid #eee; color: #444; font-size: 12.5px; text-align: center; }
 .data-table tr:hover td { background: #f9f9f9; }
 .data-table tr.selected td { background: #e8f5e9; }
 .data-table td.link { color: #00796b; cursor: pointer; }
@@ -294,7 +294,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 /* Bottom tab panel */
 .cs-bottom-panel { flex-shrink:0; border-top:1px solid #ddd; display:flex; flex-direction:column; background:#fff; }
 .cs-tab-content { font-size:12.5px; color:#444; max-height:160px; overflow-y:auto; }
-.cs-tab-content.rv-expanded { max-height:none; overflow:visible; }
+.cs-tab-content.rv-expanded { max-height:420px; overflow-y:auto; }
 .cs-tab-strip { display:flex; justify-content:center; align-items:flex-end; gap:2px; padding:0 16px; border-top:1px solid #ddd; background:#f5f5f5; }
 .cs-tab { padding:8px 22px; font-size:13px; color:#555; cursor:pointer; border:1px solid transparent; border-bottom:none; border-radius:4px 4px 0 0; margin-bottom:-1px; background:#f5f5f5; position:relative; }
 .cs-tab:hover { color:#333; background:#eeeeee; }
@@ -548,20 +548,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 
       <span class="field-label req">Supervising Job</span>
       <div style="display:flex; align-items:center; gap:10px;">
-        <select class="field-select" id="jr-sup-job">
-          <option>Pharmacist</option>
-          <option>Lead Pharmacist</option>
-        </select>
+        <select class="field-select" id="jr-sup-job"></select>
         <span style="font-size:12px; color:#777; white-space:nowrap;">Ratio:</span>
         <input class="field-num" type="number" id="jr-sup-ratio" value="1" min="1" max="99">
       </div>
 
       <span class="field-label req">Supervised Job</span>
       <div style="display:flex; align-items:center; gap:10px;">
-        <select class="field-select" id="jr-sub-job">
-          <option>Pharmacy Technician</option>
-          <option>Certified Pharmacy Technician</option>
-        </select>
+        <select class="field-select" id="jr-sub-job"></select>
         <span style="font-size:12px; color:#777; white-space:nowrap;">Ratio:</span>
         <input class="field-num" type="number" id="jr-sub-ratio" value="1" min="1" max="99">
       </div>
@@ -573,12 +567,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
       </div>
 
       <span class="field-label req">Location Type</span>
-      <select class="field-select" id="jr-loc-type">
-        <option value="Assigned Location">Assigned Location</option>
-        <option value="Retail">Retail</option>
-        <option value="Central Fill">Central Fill</option>
-        <option value="Mail Order">Mail Order</option>
-      </select>
+      <select class="field-select" id="jr-loc-type"></select>
     </div>
 
     <input type="hidden" id="jr-edit-id">
@@ -756,7 +745,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 
     <!-- Grey breadcrumb bar (static hierarchy label) -->
     <div class="assign-crumb-bar">
-      <span>Walmart US &rsaquo; Region &rsaquo; State &rsaquo; District &rsaquo; Store</span>
+      <span>Retail Organization &rsaquo; Region &rsaquo; State &rsaquo; District &rsaquo; Store</span>
       <div style="margin-left:auto; display:flex; gap:10px; align-items:center;">
         <span style="color:#90caf9; font-size:14px; cursor:pointer;">&#9432;</span>
         <span style="color:#1565c0; font-size:14px; font-weight:700; cursor:pointer;" onclick="closeAssignDialog()">&#10005;</span>
@@ -844,14 +833,14 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
     <div class="cs-tb-right">
       <button class="cs-tb-share">Share</button>
       <div class="cs-tb-btn" onclick="refreshCsSchedule()"><span class="ic">🔄</span>Refresh</div>
-      <button class="cs-tb-save" onclick="showCsError()">Save</button>
+      <button class="cs-tb-save" onclick="saveCsSchedule()">Save</button>
     </div>
   </div>
 
   <!-- Inline error banner (shown on Save when violations exist) -->
   <div class="cs-error-banner" id="cs-error-banner">
     <span class="cs-error-icon">!</span>
-    <span><strong>Error</strong> The schedule cannot be saved because of blocking rule violations. Store #1042 – Burbank / Pharmacy – Retail Standard: Job ratios &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Rodriguez, K., 4/22/2026 11:00 AM</span>
+    <span style="cursor:pointer;" onclick="switchCsTab('rule-violation')"><strong>Error</strong> The schedule cannot be saved because of blocking rule violations. Store #1042 – Burbank / Pharmacy – Retail Standard: Job ratios &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Rodriguez, K., 4/22/2026 11:00 AM</span>
     <button class="cs-error-close" onclick="closeCsError()">✕</button>
   </div>
 
@@ -867,20 +856,20 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
         <!-- Open shifts group -->
         <div class="cs-sidebar-grp">▶ Open shifts (2)</div>
         <!-- Pharmacy Team group -->
-        <div class="cs-sidebar-grp">▼ Pharmacy Team</div>
-        <div class="cs-sidebar-emp">
+        <div class="cs-sidebar-grp">▼ Pharmacy team (Burbank)</div>
+        <div class="cs-sidebar-emp" id="sb-emp-morrison">
           <span class="emp-name">Morrison, J.</span>
           <span class="emp-job">Pharmacist</span>
         </div>
-        <div class="cs-sidebar-emp">
+        <div class="cs-sidebar-emp" id="sb-emp-patel">
           <span class="emp-name">Patel, R.</span>
           <span class="emp-job">Pharmacy Technician</span>
         </div>
-        <div class="cs-sidebar-emp">
+        <div class="cs-sidebar-emp" id="sb-emp-chen">
           <span class="emp-name">Chen, L.</span>
           <span class="emp-job">Pharmacy Technician</span>
         </div>
-        <div class="cs-sidebar-emp">
+        <div class="cs-sidebar-emp" id="sb-emp-rodriguez" style="display:none;">
           <span class="emp-name">Rodriguez, K.</span>
           <span class="emp-job">Pharmacy Technician</span>
         </div>
@@ -956,48 +945,48 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 
         <!-- ── Morrison, J. (Pharmacist) ── 8:00 AM – 5:00 PM, no Sunday -->
         <!-- 8am=14%, dur=9h=64% -->
-        <div class="cs-row">
-          <div class="cs-emp-cell"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
-          <div class="cs-emp-cell today"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
-          <div class="cs-emp-cell"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
-          <div class="cs-emp-cell"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
-          <div class="cs-emp-cell"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+        <div class="cs-row" id="row-emp-morrison">
+          <div class="cs-emp-cell"><div class="cs-shift pharmacist" title="Morrison, J. • Tue 4/21 • Pharmacist • Store #1042 – Burbank • 8:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell today" id="cell-morrison-wed"><div class="cs-shift pharmacist" title="Morrison, J. • Wed 4/22 • Pharmacist • Store #1042 – Burbank • 8:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift pharmacist" title="Morrison, J. • Thu 4/23 • Pharmacist • Store #1042 – Burbank • 8:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift pharmacist" title="Morrison, J. • Fri 4/24 • Pharmacist • Store #1042 – Burbank • 8:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift pharmacist" title="Morrison, J. • Sat 4/25 • Pharmacist • Store #1042 – Burbank • 8:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
           <div class="cs-emp-cell"></div>
-          <div class="cs-emp-cell"><div class="cs-shift pharmacist" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift pharmacist" title="Morrison, J. • Mon 4/27 • Pharmacist • Store #1042 – Burbank • 8:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:14%;width:64%;height:44px;">8:00 AM – 5:00 PM</div></div>
         </div>
 
         <!-- ── Patel, R. (Pharm Tech) ── 9:00 AM – 5:00 PM, no Sat/Sun -->
         <!-- 9am=21%, dur=8h=57% -->
-        <div class="cs-row">
-          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
-          <div class="cs-emp-cell today"><div class="cs-shift tech" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
-          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
-          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
+        <div class="cs-row" id="row-emp-patel">
+          <div class="cs-emp-cell"><div class="cs-shift tech" title="Patel, R. • Tue 4/21 • Pharmacy Technician • Store #1042 – Burbank • 9:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell today" id="cell-patel-wed"><div class="cs-shift tech" title="Patel, R. • Wed 4/22 • Pharmacy Technician • Store #1042 – Burbank • 9:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" title="Patel, R. • Thu 4/23 • Pharmacy Technician • Store #1042 – Burbank • 9:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" title="Patel, R. • Fri 4/24 • Pharmacy Technician • Store #1042 – Burbank • 9:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
           <div class="cs-emp-cell"></div>
           <div class="cs-emp-cell"></div>
-          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" title="Patel, R. • Mon 4/27 • Pharmacy Technician • Store #1042 – Burbank • 9:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:21%;width:57%;height:44px;">9:00 AM – 5:00 PM</div></div>
         </div>
 
         <!-- ── Chen, L. (Pharm Tech) ── 8:00 AM – 4:30 PM -->
         <!-- 8am: 14.3%   4:30pm: (16.5-6)/14=75%  dur=8.5h=60.7% -->
-        <div class="cs-row">
-          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
-          <div class="cs-emp-cell today"><div class="cs-shift tech" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
-          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
-          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
+        <div class="cs-row" id="row-emp-chen">
+          <div class="cs-emp-cell"><div class="cs-shift tech" title="Chen, L. • Tue 4/21 • Pharmacy Technician • Store #1042 – Burbank • 8:00 AM – 4:30 PM • Status: Compliant" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
+          <div class="cs-emp-cell today" id="cell-chen-wed"><div class="cs-shift tech" title="Chen, L. • Wed 4/22 • Pharmacy Technician • Store #1042 – Burbank • 8:00 AM – 4:30 PM • Status: Compliant" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" title="Chen, L. • Thu 4/23 • Pharmacy Technician • Store #1042 – Burbank • 8:00 AM – 4:30 PM • Status: Compliant" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" title="Chen, L. • Fri 4/24 • Pharmacy Technician • Store #1042 – Burbank • 8:00 AM – 4:30 PM • Status: Compliant" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
           <div class="cs-emp-cell"></div>
           <div class="cs-emp-cell"></div>
-          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" title="Chen, L. • Mon 4/27 • Pharmacy Technician • Store #1042 – Burbank • 8:00 AM – 4:30 PM • Status: Compliant" style="top:14px;left:14%;width:61%;height:44px;">8:00 AM – 4:30 PM</div></div>
         </div>
 
-        <!-- ── Rodriguez, K. (Pharm Tech) ── 10:00 AM – 5:00 PM, Wed + Sat only -->
+        <!-- ── Rodriguez, K. (Pharm Tech) ── 10:00 AM – 5:00 PM, Wed + Sat only. Hidden until Schedule Planner Save. -->
         <!-- 10am=29%, dur=7h=50% -->
-        <div class="cs-row">
+        <div class="cs-row" id="row-emp-rodriguez" style="display:none;">
           <div class="cs-emp-cell"></div>
-          <div class="cs-emp-cell today"><div class="cs-shift tech" style="top:14px;left:29%;width:50%;height:44px;">10:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell today" id="cell-rodriguez-wed"><div class="cs-shift tech" title="Rodriguez, K. • Wed 4/22 • Pharmacy Technician • Store #1042 – Burbank • 10:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:29%;width:50%;height:44px;">10:00 AM – 5:00 PM</div></div>
           <div class="cs-emp-cell"></div>
           <div class="cs-emp-cell"></div>
-          <div class="cs-emp-cell"><div class="cs-shift tech" style="top:14px;left:29%;width:50%;height:44px;">10:00 AM – 5:00 PM</div></div>
+          <div class="cs-emp-cell"><div class="cs-shift tech" title="Rodriguez, K. • Sat 4/25 • Pharmacy Technician • Store #1042 – Burbank • 10:00 AM – 5:00 PM • Status: Compliant" style="top:14px;left:29%;width:50%;height:44px;">10:00 AM – 5:00 PM</div></div>
           <div class="cs-emp-cell"></div>
           <div class="cs-emp-cell"></div>
         </div>
@@ -1033,12 +1022,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 
         <!-- Summary / filter bar -->
         <div class="rv-summary-bar">
-          <span class="rv-total">Total <strong>[2]</strong></span>
+          <span class="rv-total">Total <strong id="rv-total-count">[0]</strong></span>
 
           <label class="rv-filter-chip">
             <input type="checkbox" checked>
             <span class="rv-dot-red"></span>
-            No save <strong>[2]</strong>
+            No save <strong id="rv-nosave-count">[0]</strong>
           </label>
 
           <label class="rv-filter-chip">
@@ -1082,22 +1071,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
               <th>Description <span class="rv-th-sort">↓</span><span class="rv-th-filter">▼</span></th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>4/22/2026</td>
-              <td><span class="rv-name-truncated" title="Store #1042 – Burbank / Pharmacy – Retail Standard">...Burbank / Pharmacy – Retail Standard</span></td>
-              <td>Organization</td>
-              <td>Job Ratios</td>
-              <td>Job ratios &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Patel, R. &amp; Chen, L., 4/22/2026 8:00 AM</td>
-            </tr>
-            <tr>
-              <td>4/22/2026</td>
-              <td><span class="rv-name-truncated" title="Store #1042 – Burbank / Pharmacy – Retail Standard">...Burbank / Pharmacy – Retail Standard</span></td>
-              <td>Organization</td>
-              <td>Job Ratios</td>
-              <td>Job ratios &ldquo;CA 1:1 Retail Pharmacy&rdquo; forbidden: Rodriguez, K., 4/22/2026 11:00 AM</td>
-            </tr>
-          </tbody>
+          <tbody id="rv-table-body"></tbody>
         </table>
 
       </div>
@@ -1134,8 +1108,31 @@ const DB = {
   set(k, v) { localStorage.setItem(NS + k, JSON.stringify(v)); }
 };
 
+/* ── Shared option lists (single source of truth for both dropdowns) ─── */
+const JOB_OPTIONS = [
+  'Pharmacist', 'Lead Pharmacist', 'Pharmacy Technician', 'Certified Pharmacy Technician',
+  'Registered Nurse', 'Cashier', 'Doctor', 'Customer Service Representatives',
+  'Pickup Specialists', 'Bakery Clerks', 'Stockers', 'Signing Coordinators',
+  'Janitorial Staff', 'Store Manager'
+];
+
+const LOCATION_TYPE_OPTIONS = [
+  'Assigned Location', 'Retail', 'Central Fill', 'Mail Order',
+  'Corporate Headquarters', 'Regional Operating Divisions',
+  'District Management', 'Retail Store Operations'
+];
+
+function populateSelectOptions(selectEl, options, selectedValue) {
+  selectEl.innerHTML = options.map(opt =>
+    `<option value="${h(opt)}" ${opt === selectedValue ? 'selected' : ''}>${h(opt)}</option>`
+  ).join('');
+}
+
 /* ── Seed default data on first load ───────────────────── */
 function seedData() {
+  if (!DB.get('csState')) {
+    DB.set('csState', { rodriguezAdded: false, violationTriggered: false });
+  }
   if (!DB.get('jobRatios')) {
     DB.set('jobRatios', [
       { id:1, name:'CA 1:1 Retail Pharmacy',  desc:'California state rule: pharmacist-to-technician ratio 1:1 for retail pharmacy locations.', supJob:'Pharmacist', supRatio:1, subJob:'Pharmacy Technician', subRatio:1, locType:'Retail',       active:true  },
@@ -1175,6 +1172,7 @@ function goTo(screenId, params) {
   if (screenId === 'job-ratio-list')      { renderJrList(); }
   if (screenId === 'job-ratio-form')      { setupJrForm(); }
   if (screenId === 'schedule-rule-sets')  { renderOrgList(); refreshSrsBtns(); refreshTime(); }
+  if (screenId === 'current-schedule')    { applyCsState(); }
 }
 
 /* ── Helpers ────────────────────────────────────────────── */
@@ -1289,28 +1287,28 @@ function setupJrForm() {
   document.getElementById('form-crumb').textContent   = isEdit ? 'Edit' : 'Create';
   document.getElementById('jr-edit-id').value         = '';
 
+  let r = null;
   if (isEdit && _params.id) {
-    const r = (DB.get('jobRatios') || []).find(x => x.id === _params.id);
-    if (r) {
-      document.getElementById('form-heading').textContent  = 'Edit ' + r.name;
-      document.getElementById('jr-edit-id').value          = r.id;
-      document.getElementById('jr-name').value             = r.name;
-      document.getElementById('jr-desc').value             = r.desc || '';
-      document.getElementById('jr-sup-job').value          = r.supJob;
-      document.getElementById('jr-sup-ratio').value        = r.supRatio;
-      document.getElementById('jr-sub-job').value          = r.subJob;
-      document.getElementById('jr-sub-ratio').value        = r.subRatio;
-      document.getElementById('jr-loc-type').value         = r.locType;
-    }
+    r = (DB.get('jobRatios') || []).find(x => x.id === _params.id);
+  }
+
+  populateSelectOptions(document.getElementById('jr-sup-job'), JOB_OPTIONS, r ? r.supJob : 'Pharmacist');
+  populateSelectOptions(document.getElementById('jr-sub-job'), JOB_OPTIONS, r ? r.subJob : 'Pharmacy Technician');
+  populateSelectOptions(document.getElementById('jr-loc-type'), LOCATION_TYPE_OPTIONS, r ? r.locType : 'Assigned Location');
+
+  if (r) {
+    document.getElementById('form-heading').textContent  = 'Edit ' + r.name;
+    document.getElementById('jr-edit-id').value          = r.id;
+    document.getElementById('jr-name').value             = r.name;
+    document.getElementById('jr-desc').value             = r.desc || '';
+    document.getElementById('jr-sup-ratio').value        = r.supRatio;
+    document.getElementById('jr-sub-ratio').value        = r.subRatio;
   } else {
     document.getElementById('form-heading').textContent = 'Create Job Ratios';
     document.getElementById('jr-name').value            = '';
     document.getElementById('jr-desc').value            = '';
-    document.getElementById('jr-sup-job').value         = 'Pharmacist';
     document.getElementById('jr-sup-ratio').value       = 1;
-    document.getElementById('jr-sub-job').value         = 'Pharmacy Technician';
     document.getElementById('jr-sub-ratio').value       = 1;
-    document.getElementById('jr-loc-type').value        = 'Assigned Location';
   }
 }
 
@@ -1320,6 +1318,12 @@ function saveJobRatio() {
 
   const ratios  = DB.get('jobRatios') || [];
   const editId  = document.getElementById('jr-edit-id').value;
+
+  const dupe = ratios.find(x =>
+    x.name.toLowerCase() === name.toLowerCase() && x.id !== parseInt(editId || -1)
+  );
+  if (dupe) { showFieldError('jr-name', 'A Job Ratios rule with this name already exists.'); return; }
+
   const payload = {
     name,
     desc:     document.getElementById('jr-desc').value.trim(),
@@ -1532,11 +1536,11 @@ function saveOrgRule(assignAfter = false) {
    ══════════════════════════════════════════════════════════ */
 
 const ASSIGN_TREE = [
-  { id:'walmart-us',  name:'Walmart US',                  path:'Walmart US',                            parentId:null         },
-  { id:'r-west',      name:'West Region',                 path:'Walmart US / West Region',              parentId:'walmart-us' },
-  { id:'r-south',     name:'South Region',                path:'Walmart US / South Region',             parentId:'walmart-us' },
-  { id:'r-midwest',   name:'Midwest Region',              path:'Walmart US / Midwest Region',           parentId:'walmart-us' },
-  { id:'r-northeast', name:'Northeast Region',            path:'Walmart US / Northeast Region',         parentId:'walmart-us' },
+  { id:'walmart-us',  name:'Retail Organization',         path:'Retail Organization',                   parentId:null         },
+  { id:'r-west',      name:'West Region',                 path:'Retail Organization / West Region',     parentId:'walmart-us' },
+  { id:'r-south',     name:'South Region',                path:'Retail Organization / South Region',    parentId:'walmart-us' },
+  { id:'r-midwest',   name:'Midwest Region',              path:'Retail Organization / Midwest Region',  parentId:'walmart-us' },
+  { id:'r-northeast', name:'Northeast Region',            path:'Retail Organization / Northeast Region', parentId:'walmart-us' },
   { id:'s-ca',  name:'California',              path:'… / West Region / California',         parentId:'r-west'      },
   { id:'s-wa',  name:'Washington',              path:'… / West Region / Washington',         parentId:'r-west'      },
   { id:'s-tx',  name:'Texas',                  path:'… / South Region / Texas',             parentId:'r-south'     },
@@ -1723,37 +1727,152 @@ function closeCsError() {
   document.querySelectorAll('#screen-current-schedule .cs-shift.has-warn').forEach(el => el.classList.remove('has-warn'));
 }
 
+/* Shared warning icon markup — used by both Refresh and the Save demo transition. */
+const CS_WARN_ICON_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 46" width="18" height="16">' +
+    '<path d="M26 2 Q27.5 2 28.5 3.8 L50 41 Q51.5 44 49 44 H3 Q0.5 44 2 41 L23.5 3.8 Q24.5 2 26 2Z"' +
+      ' fill="#d32f2f" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<rect x="22" y="13" width="8" height="16" rx="2.5" fill="white"/>' +
+    '<rect x="22" y="33" width="8" height="7" rx="2.5" fill="white"/>' +
+  '</svg>';
+
+function buildWarnIconHtml(tooltip, onclickAttr) {
+  return '<span class="shift-warn-wrap"' + (onclickAttr ? ' onclick="' + onclickAttr + '"' : '') + '>' +
+    CS_WARN_ICON_SVG +
+    '<div class="shift-warn-tooltip">' + h(tooltip) + '</div>' +
+  '</span>';
+}
+
 function refreshCsSchedule() {
   /* Show the inline error banner */
   showCsError();
 
   /* Remove any stale state from a previous refresh */
   document.querySelectorAll('#screen-current-schedule .shift-warn-wrap').forEach(el => el.remove());
-
-  /* SVG warning triangle matching reference icon */
-  const iconSvg =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 46" width="18" height="16">' +
-      '<path d="M26 2 Q27.5 2 28.5 3.8 L50 41 Q51.5 44 49 44 H3 Q0.5 44 2 41 L23.5 3.8 Q24.5 2 26 2Z"' +
-        ' fill="#d32f2f" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>' +
-      '<rect x="22" y="13" width="8" height="16" rx="2.5" fill="white"/>' +
-      '<rect x="22" y="33" width="8" height="7" rx="2.5" fill="white"/>' +
-    '</svg>';
+  document.querySelectorAll('#screen-current-schedule .cs-shift.has-warn').forEach(el => el.classList.remove('has-warn'));
 
   const tooltip = 'Ratio compliance rule violation: the supervising and supervised job ratios should not exceed 1:2 ratio.';
+  const warnHtml = buildWarnIconHtml(tooltip, "switchCsTab('rule-violation')");
 
-  const warnHtml =
-    '<span class="shift-warn-wrap">' +
-      iconSvg +
-      '<div class="shift-warn-tooltip">' + tooltip + '</div>' +
-    '</span>';
-
-  /* Inject icon into the top-right corner of each purple shift box on Wed 4/22 */
+  /* Inject icon into the top-right corner of each visible shift box on Wed 4/22 */
   document.querySelectorAll('#screen-current-schedule .cs-emp-cell.today .cs-shift').forEach(shift => {
+    if (shift.closest('.cs-row').style.display === 'none') return;
     if (!shift.querySelector('.shift-warn-wrap')) {
       shift.classList.add('has-warn');
       shift.insertAdjacentHTML('beforeend', warnHtml);
     }
   });
+}
+
+/* ══════════════════════════════════════════════════════════
+   CURRENT SCHEDULE — DEMO SAVE TRANSITION (Job Ratio violation)
+   ══════════════════════════════════════════════════════════ */
+
+/* Resolve the seeded "CA 1:1 Retail Pharmacy" rule from the shared Job Ratios
+   store so the violation message always reflects the live configuration. */
+function getDemoJobRatio() {
+  const ratios = DB.get('jobRatios') || [];
+  return ratios.find(r => r.name === 'CA 1:1 Retail Pharmacy') || ratios[0] || null;
+}
+
+function shortJobLabel(jobName) {
+  if (!jobName) return 'Employee';
+  return jobName.replace(/^(Certified\s+|Pharmacy\s+)/i, '').trim() || jobName;
+}
+
+/* Overlap window (Wed 4/22) for the three technicians once Rodriguez is added. */
+function computeOverlapSegment() {
+  // Patel 9:00 AM–5:00 PM, Chen 8:00 AM–4:30 PM, Rodriguez 10:00 AM–5:00 PM
+  return { start: '10:00 AM', end: '4:30 PM' };
+}
+
+function renderRuleViolations() {
+  const tbody = document.getElementById('rv-table-body');
+  if (!tbody) return;
+
+  const csState = DB.get('csState') || {};
+  const violations = [];
+
+  if (csState.violationTriggered) {
+    const rule = getDemoJobRatio();
+    const ratioName    = rule ? rule.name : 'CA 1:1 Retail Pharmacy';
+    const allowedRatio  = rule ? `${rule.supRatio}:${rule.subRatio}` : '1:1';
+    const genericJob    = rule ? shortJobLabel(rule.subJob) : 'Technician';
+    const computedRatio = '3:1'; // Patel, Chen, Rodriguez vs 1 Morrison on the overlap segment
+    const seg = computeOverlapSegment();
+    const date = '4/22/2026';
+    const contributors = ['Patel, R.', 'Chen, L.', 'Rodriguez, K.'];
+
+    contributors.forEach(userId => {
+      const desc = `Jobs Ratio rule '${ratioName}' has been violated. The scheduled ratio of ${computedRatio} (${genericJob}s per pharmacist) exceeds the permitted maximum of ${allowedRatio}. This violation occurs on ${date} within the shift segment ${seg.start} – ${seg.end}. Employee ${userId}, assigned as ${genericJob}, is contributing to this violation. Please adjust the schedule to restore compliance.`;
+      violations.push({ date, userId, desc });
+    });
+  }
+
+  document.getElementById('rv-total-count').textContent = `[${violations.length}]`;
+  document.getElementById('rv-nosave-count').textContent = `[${violations.length}]`;
+
+  if (!violations.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No rule violations for the selected timeframe.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = violations.map(v => `
+    <tr>
+      <td>${h(v.date)}</td>
+      <td><span class="rv-name-truncated" title="Store #1042 – Burbank / Pharmacy – Retail Standard">...Burbank / Pharmacy – Retail Standard</span></td>
+      <td>Organization</td>
+      <td>Job Ratios</td>
+      <td>${h(v.desc)}</td>
+    </tr>`).join('');
+}
+
+/* Render Pharmacy team roster + violation icons based on the persisted csState.
+   Called whenever the Current Schedule screen is shown (nav, and after refresh). */
+function applyCsState() {
+  const csState = DB.get('csState') || { rodriguezAdded: false, violationTriggered: false };
+
+  const rodRow  = document.getElementById('row-emp-rodriguez');
+  const rodSide = document.getElementById('sb-emp-rodriguez');
+  if (rodRow)  rodRow.style.display  = csState.rodriguezAdded ? '' : 'none';
+  if (rodSide) rodSide.style.display = csState.rodriguezAdded ? '' : 'none';
+
+  /* Clear any previously injected icons before re-applying, to avoid duplicates. */
+  document.querySelectorAll('#screen-current-schedule .shift-warn-wrap').forEach(el => el.remove());
+  document.querySelectorAll('#screen-current-schedule .cs-shift.has-warn').forEach(el => el.classList.remove('has-warn'));
+
+  if (csState.violationTriggered) {
+    showCsError();
+    const rule = getDemoJobRatio();
+    const genericJob = rule ? shortJobLabel(rule.subJob) : 'Technician';
+    const tooltip = `Ratio compliance rule violation: this ${genericJob.toLowerCase()} assignment contributes to a Jobs Ratio breach on Wed 4/22. Click for details.`;
+    const warnHtml = buildWarnIconHtml(tooltip, "switchCsTab('rule-violation')");
+
+    ['cell-patel-wed', 'cell-chen-wed', 'cell-rodriguez-wed'].forEach(cellId => {
+      const cell = document.getElementById(cellId);
+      if (!cell) return;
+      const shift = cell.querySelector('.cs-shift');
+      if (shift && !shift.querySelector('.shift-warn-wrap')) {
+        shift.classList.add('has-warn');
+        shift.insertAdjacentHTML('beforeend', warnHtml);
+      }
+    });
+  } else {
+    closeCsError();
+  }
+
+  renderRuleViolations();
+}
+
+function saveCsSchedule() {
+  const csState = DB.get('csState') || { rodriguezAdded: false, violationTriggered: false };
+
+  /* Idempotent: clicking Save more than once must not duplicate Rodriguez or state. */
+  csState.rodriguezAdded     = true;
+  csState.violationTriggered = true;
+  DB.set('csState', csState);
+
+  applyCsState();
 }
 
 /* ══════════════════════════════════════════════════════════
